@@ -1,0 +1,194 @@
+import 'dart:ui';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+
+import 'models/scripture_sets.dart';
+import 'widgets/scripture_set_screen.dart';
+
+void main() async {
+  //This is to preserve the splash screen til loading is done
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'org.sim.pbs',
+    androidNotificationChannelName: 'Livros',
+    // androidNotificationOngoing: true,
+    // androidStopForegroundOnPause: true,
+    // This androidNotificationIcon must be protected from R8 by android/app/src/main/res/raw/keep.xml
+    // no file extension, e.g. .png here!
+    androidNotificationIcon: "drawable/ic_stat_name",
+    // create with https://romannurik.github.io/AndroidAssetStudio/index.html
+  );
+
+  // SystemUiMode.edgeToEdge mandatory/default/unchangeable on Android
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (ctx) => ScriptureSet())],
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      scrollBehavior: MyCustomScrollBehavior(),
+      // title: 'Hero Carousel Demo',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.deepPurple, useMaterial3: true),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future _dataInit;
+
+  @override
+  void initState() {
+    _dataInit = Provider.of<ScriptureSet>(context, listen: false)
+        .initialiseScriptureSets()
+        .whenComplete(() {
+          FlutterNativeSplash.remove();
+        });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final setProvider = Provider.of<ScriptureSet>(context, listen: false);
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: FutureBuilder(
+          future: _dataInit,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(child: Text('Error: ${snapshot.error}'));
+            } else {
+              final sets = setProvider.sets;
+              if (sets.isEmpty) {
+                return const Center(child: Text('No scripture sets found.'));
+              }
+              // If there's only one set, just show it.
+              if (sets.length == 1) {
+                return ScriptureSetScreen(set: sets[0]);
+              }
+
+              return CarouselView.weighted(
+                scrollDirection: Axis.vertical,
+                flexWeights: sets.length == 1 ? const [1] : const [1, 3, 3, 1],
+                itemSnapping: true,
+                onTap: (index) {
+                  final set = sets[index];
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ScriptureSetScreen(set: set),
+                    ),
+                  );
+                },
+                children: sets.map((set) {
+                  return SetCard(set: set);
+                }).toList(),
+              );
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class SetCard extends StatelessWidget {
+  final ScriptureSet set;
+  const SetCard({required this.set, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.red,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (set.img != null) Image.network(set.img!, fit: BoxFit.cover),
+
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.center,
+                  colors: [Colors.black87, Colors.transparent],
+                ),
+              ),
+            ),
+
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 24,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    set.title1,
+                    style: const TextStyle(
+                      color: Colors.blue,
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textDirection: set.title1Direction,
+                  ),
+                  if (set.title2 != null)
+                    Text(
+                      set.title2!,
+                      style: const TextStyle(
+                        color: Colors.blue,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textDirection: set.title2Direction,
+                    ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MyCustomScrollBehavior extends ScrollBehavior {
+  // Override behavior methods and getters like dragDevices
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    // etc.
+  };
+}
