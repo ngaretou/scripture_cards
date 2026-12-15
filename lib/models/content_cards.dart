@@ -31,7 +31,6 @@ class Content {
   final String? subtitle4;
   final String text;
   final String? reference;
-
   final TextDirection textDirection;
 
   Content({

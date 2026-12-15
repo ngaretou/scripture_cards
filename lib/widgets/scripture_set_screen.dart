@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scripture_cards/widgets/detail_screen.dart';
@@ -49,6 +47,12 @@ class ScriptureSetScreen extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (_) => DetailScreen(
                         cardInfo: card,
+                        title1Style:
+                            set.title1TextStyle() ??
+                            DefaultTextStyle.of(context).style,
+                        title2Style:
+                            set.title2TextStyle() ??
+                            DefaultTextStyle.of(context).style,
                         imageUrl: _imageUrlFor(setProvider.base, card),
                       ),
                     ),
@@ -57,6 +61,12 @@ class ScriptureSetScreen extends StatelessWidget {
                 children: set.cards.map((card) {
                   return ContentCard(
                     cardInfo: card,
+                    title1Style:
+                        set.title1TextStyle() ??
+                        DefaultTextStyle.of(context).style,
+                    title2Style:
+                        set.title2TextStyle() ??
+                        DefaultTextStyle.of(context).style,
                     imageUrl: _imageUrlFor(setProvider.base, card),
                     minHeightForText: minHeightForText,
                   );

@@ -151,21 +151,13 @@ class SetCard extends StatelessWidget {
                 children: [
                   Text(
                     set.title1,
-                    style: const TextStyle(
-                      color: Colors.blue,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: set.title1TextStyle(),
                     textDirection: set.title1Direction,
                   ),
                   if (set.title2 != null)
                     Text(
                       set.title2!,
-                      style: const TextStyle(
-                        color: Colors.blue,
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: set.title2TextStyle(),
                       textDirection: set.title2Direction,
                     ),
                   const SizedBox(height: 8),

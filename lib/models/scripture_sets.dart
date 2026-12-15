@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +23,12 @@ TextDirection? _parseNullableTextDirection(dynamic value) {
 String? _nullIfEmpty(dynamic value) {
   if (value == null) return null;
   final str = value.toString();
+  return str.isEmpty ? null : str;
+}
+
+String? _nullIfEmptyTrimmed(dynamic value) {
+  if (value == null) return null;
+  final str = value.toString().trim();
   return str.isEmpty ? null : str;
 }
 
@@ -64,8 +71,8 @@ class ScriptureSet extends ChangeNotifier {
       assetFolder: (json['assetFolder'] ?? '').toString(),
       title1: (json['title1'] ?? '').toString(),
       title2: _nullIfEmpty(json['title2']),
-      title1Font: _nullIfEmpty(json['title1Font']),
-      title2Font: _nullIfEmpty(json['title2Font']),
+      title1Font: _nullIfEmptyTrimmed(json['title1Font']),
+      title2Font: _nullIfEmptyTrimmed(json['title2Font']),
       title1Direction:
           _parseNullableTextDirection(json['title1Direction']) ??
           TextDirection.ltr,
@@ -175,6 +182,7 @@ class ScriptureSet extends ChangeNotifier {
       }
 
       sets = loadedSets;
+      await _preloadFonts(loadedSets);
     } catch (e) {
       error = e.toString();
       rethrow;
@@ -184,6 +192,53 @@ class ScriptureSet extends ChangeNotifier {
       if (ownsClient) {
         httpClient.close();
       }
+    }
+  }
+
+  /// Returns a [TextStyle] using [fontFamily] from Google Fonts merged onto
+  /// [baseStyle], or [baseStyle] if [fontFamily] is null or not a known
+  /// Google Font.
+  static TextStyle? fontStyle(String? fontFamily, [TextStyle? baseStyle]) {
+    if (fontFamily == null ||
+        !GoogleFontsLite.fontsMap.containsKey(fontFamily)) {
+      return baseStyle;
+    }
+    return GoogleFontsLite.getFont(fontFamily, textStyle: baseStyle);
+  }
+
+  /// Returns a [TextStyle] with [title1Font] applied to [baseStyle], or
+  /// [baseStyle] if [title1Font] is null or unavailable.
+  TextStyle? title1TextStyle([TextStyle? baseStyle]) =>
+      fontStyle(title1Font, baseStyle);
+
+  /// Returns a [TextStyle] with [title2Font] applied to [baseStyle], or
+  /// [baseStyle] if [title2Font] is null or unavailable.
+  TextStyle? title2TextStyle([TextStyle? baseStyle]) =>
+      fontStyle(title2Font, baseStyle);
+
+  Future<void> _preloadFonts(List<ScriptureSet> loadedSets) async {
+    final fontNames = <String>{};
+    for (final set in loadedSets) {
+      if (set.title1Font != null) fontNames.add(set.title1Font!);
+      if (set.title2Font != null) fontNames.add(set.title2Font!);
+    }
+    if (fontNames.isEmpty) return;
+
+    try {
+      var hasPending = false;
+      for (final fontName in fontNames) {
+        if (GoogleFontsLite.fontsMap.containsKey(fontName)) {
+          GoogleFontsLite.getFont(fontName);
+          GoogleFontsLite.getFont(fontName, fontWeight: FontWeight.bold);
+          hasPending = true;
+        }
+      }
+      if (hasPending) {
+        await GoogleFontsLite.pendingFonts();
+      }
+    } catch (_) {
+      // Allow initialization to succeed offline or in non-widget tests;
+      // widgets will fall back to the default font if loading failed.
     }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scripture_cards/models/scripture_sets.dart';
 
 import 'dart:math';
 
@@ -6,11 +7,15 @@ import '../models/content_cards.dart';
 
 class ContentCard extends StatelessWidget {
   final CardInfo cardInfo;
+  final TextStyle title1Style;
+  final TextStyle title2Style;
   final String? imageUrl;
   final double minHeightForText;
 
   const ContentCard({
     required this.cardInfo,
+    required this.title1Style,
+    required this.title2Style,
     required this.imageUrl,
     this.minHeightForText = 0,
     super.key,
@@ -53,27 +58,35 @@ class ContentCard extends StatelessWidget {
                       opacity: showText ? 1 : 0,
                       duration: Durations.short4,
                       child: Column(
-                        crossAxisAlignment: .start,
-                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.max,
                         children: [
                           Text(
                             cardInfo.title1,
-                            style: const TextStyle(
+                            style: title1Style.copyWith(
+                              fontSize: 28,
                               color: Colors.white,
-                              fontSize: 32,
                               fontWeight: .bold,
                             ),
                             textDirection: cardInfo.title1Direction,
+                            textAlign:
+                                cardInfo.title1Direction == TextDirection.ltr
+                                ? TextAlign.left
+                                : TextAlign.right,
                           ),
                           const SizedBox(height: 8),
                           Text(
                             cardInfo.title2,
-                            style: const TextStyle(
+                            style: title2Style.copyWith(
+                              fontSize: 36,
                               color: Colors.white,
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: .bold,
                             ),
                             textDirection: cardInfo.title2Direction,
+                            textAlign:
+                                cardInfo.title2Direction == TextDirection.rtl
+                                ? TextAlign.right
+                                : TextAlign.right,
                           ),
                         ],
                       ),

@@ -1,14 +1,21 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
+import 'package:scripture_cards/models/scripture_sets.dart';
 
 import '../models/content_cards.dart';
 
 class DetailScreen extends StatelessWidget {
   final CardInfo cardInfo;
+  final TextStyle title1Style;
+  final TextStyle title2Style;
   final String? imageUrl;
 
-  const DetailScreen({super.key, required this.cardInfo, this.imageUrl});
+  const DetailScreen({
+    super.key,
+    required this.cardInfo,
+    required this.title1Style,
+    required this.title2Style,
+    this.imageUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +23,7 @@ class DetailScreen extends StatelessWidget {
         .where((e) => e.id == cardInfo.id)
         .toList();
     return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.transparent,),
+      appBar: AppBar(backgroundColor: Colors.transparent),
       body: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 500),
@@ -28,7 +35,7 @@ class DetailScreen extends StatelessWidget {
                   pinned: true,
 
                   flexibleSpace: FlexibleSpaceBar(
-                    title: Text(cardInfo.title1),
+                    title: Text(cardInfo.title1, style: title1Style),
 
                     background: Hero(
                       tag: cardInfo.id,
@@ -60,11 +67,7 @@ class DetailScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          cardInfo.title1,
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
+                        Text(cardInfo.title1, style: title1Style),
 
                         const SizedBox(height: 12),
 

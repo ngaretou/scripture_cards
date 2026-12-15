@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:scripture_cards/models/scripture_sets.dart';
@@ -78,6 +79,57 @@ void main() {
 
       // Verify UTF-8 round-trip integrity
       expect(utf8.decode(setsBytes), contains(waxiSet.title2!));
+    },
+  );
+
+  test(
+    'initialiseScriptureSets parses title1Font and title2Font and handles missing or invalid fonts',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      GoogleFontsLite.config.allowRuntimeFetching = false;
+      const setsCsv =
+          'id,assetFolder,title1,title2,title1Font,title2Font,title1Direction,title2Direction,img\n'
+          '1,waxi,Title One,Title Two, Lato ,Noto Naskh Arabic,LTR,RTL,\n'
+          '2,empty,No Font,Whitespace Font,,   ,LTR,RTL,\n';
+      const cardsCsv =
+          'id,title,title2,title1Direction,title2Direction,img,audio\n';
+      const contentCsv =
+          'id,text,textDirection,subtitle1,subtitle2,subtitle3\n';
+
+      final baseUri = Uri.parse('https://example.com/');
+      final mockClient = MockClient((request) async {
+        final path = request.url.toString();
+        if (path == 'https://example.com/c/sets.csv') {
+          return http.Response.bytes(utf8.encode(setsCsv), 200);
+        } else if (path.endsWith('/cards.csv')) {
+          return http.Response.bytes(utf8.encode(cardsCsv), 200);
+        } else if (path.endsWith('/content.csv')) {
+          return http.Response.bytes(utf8.encode(contentCsv), 200);
+        }
+        return http.Response('Not found: $path', 404);
+      });
+
+      final scriptureSets = ScriptureSet();
+      await scriptureSets.initialiseScriptureSets(
+        client: mockClient,
+        baseUri: baseUri,
+      );
+
+      expect(scriptureSets.isLoading, isFalse);
+      expect(scriptureSets.error, isNull);
+      expect(scriptureSets.sets, hasLength(2));
+
+      final set1 = scriptureSets.sets[0];
+      expect(set1.title1Font, 'Lato');
+      expect(set1.title2Font, 'Noto Naskh Arabic');
+      expect(set1.title1TextStyle(), isNotNull);
+      expect(set1.title2TextStyle(), isNotNull);
+
+      final set2 = scriptureSets.sets[1];
+      expect(set2.title1Font, isNull);
+      expect(set2.title2Font, isNull);
+      expect(set2.title1TextStyle(), isNull);
+      expect(ScriptureSet.fontStyle('NonExistentFontXYZ'), isNull);
     },
   );
 }
