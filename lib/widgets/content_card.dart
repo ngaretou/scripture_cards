@@ -63,13 +63,13 @@ class ContentCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.bottomCenter,
                         end: Alignment.center,
-                        colors: [Colors.black87, Colors.black12],
+                        colors: [Colors.black87, Colors.black38],
                       ),
                     ),
                   ),
 
                   Positioned(
-                    top: 12,
+                    top: 24,
                     left: 24,
                     right: 24,
                     child: AnimatedOpacity(
@@ -82,7 +82,7 @@ class ContentCard extends StatelessWidget {
                           Text(
                             cardInfo.title1,
                             style: title1Style.copyWith(
-                              fontSize: 28,
+                              fontSize: 20,
                               color: Colors.white,
                               fontWeight: .bold,
                             ),
@@ -96,7 +96,7 @@ class ContentCard extends StatelessWidget {
                           Text(
                             cardInfo.title2,
                             style: title2Style.copyWith(
-                              fontSize: 36,
+                              fontSize: 30,
                               color: Colors.white,
                               fontWeight: .bold,
                             ),

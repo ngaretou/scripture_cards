@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -77,11 +78,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void initState() {
-    _dataInit = Provider.of<ScriptureSet>(context, listen: false)
-        .initialiseScriptureSets()
-        .whenComplete(() {
-          FlutterNativeSplash.remove();
-        });
+    if (kIsWeb) {
+      _dataInit = Provider.of<ScriptureSet>(context, listen: false)
+          .initialiseScriptureSets()
+          .whenComplete(() {
+            FlutterNativeSplash.remove();
+          });
+    } else {
+      _dataInit = Provider.of<ScriptureSet>(context, listen: false)
+          .initialiseScriptureSets(
+            baseUri: Uri.parse('https://kaddugyalla.com/kart/'),
+          )
+          .whenComplete(() {
+            FlutterNativeSplash.remove();
+          });
+    }
+
     super.initState();
   }
 

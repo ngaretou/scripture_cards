@@ -64,7 +64,7 @@ class AudioPlayButton extends StatelessWidget {
         }
 
         final showProgress =
-            isCurrent && (isLoading || isPlaying || progress > 0);
+            isCurrent && (isLoading || isPlaying || progress > 0.01);
         final progressValue = isLoading ? null : progress;
 
         if (isFab) {
@@ -102,16 +102,7 @@ class AudioPlayButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                ),
-                child: IconButton.filled(
-                  onPressed: onPressed,
-                  icon: Icon(icon),
-                ),
-              ),
+              IconButton.filled(onPressed: onPressed, icon: Icon(icon)),
               if (showProgress)
                 IgnorePointer(
                   child: SizedBox(

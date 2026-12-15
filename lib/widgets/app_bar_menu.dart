@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -49,7 +50,12 @@ class AppBarMenu extends StatelessWidget {
                           ),
                         ),
                         Text('Version ${info.version} (${info.buildNumber})'),
+
                         const Text('© 2026 Foundational LLC'),
+
+                        Text(
+                          'kIsWeb    ${kIsWeb == true ? '✅' : '❎'}\nkIsWasm ${kIsWasm == true ? '✅' : '❎'}',
+                        ),
                       ],
                     ),
                   ],
