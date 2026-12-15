@@ -75,45 +75,42 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: FutureBuilder(
-          future: _dataInit,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            } else {
-              final sets = setProvider.sets;
-              if (sets.isEmpty) {
-                return const Center(child: Text('No scripture sets found.'));
-              }
-              // If there's only one set, just show it.
-              if (sets.length == 1) {
-                return ScriptureSetScreen(set: sets[0]);
-              }
-
-              return CarouselView.weighted(
-                scrollDirection: Axis.vertical,
-                flexWeights: sets.length == 1 ? const [1] : const [1, 3, 3, 1],
-                itemSnapping: true,
-                onTap: (index) {
-                  final set = sets[index];
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ScriptureSetScreen(set: set),
-                    ),
-                  );
-                },
-                children: sets.map((set) {
-                  return SetCard(set: set);
-                }).toList(),
-              );
+      body: FutureBuilder(
+        future: _dataInit,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else {
+            final sets = setProvider.sets;
+            if (sets.isEmpty) {
+              return const Center(child: Text('No scripture sets found.'));
             }
-          },
-        ),
+            // If there's only one set, just show it.
+            if (sets.length == 1) {
+              return ScriptureSetScreen(set: sets[0]);
+            }
+
+            return CarouselView.weighted(
+              scrollDirection: Axis.vertical,
+              flexWeights: sets.length == 1 ? const [1] : const [1, 3, 3, 1],
+              itemSnapping: true,
+              onTap: (index) {
+                final set = sets[index];
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ScriptureSetScreen(set: set),
+                  ),
+                );
+              },
+              children: sets.map((set) {
+                return SetCard(set: set);
+              }).toList(),
+            );
+          }
+        },
       ),
     );
   }

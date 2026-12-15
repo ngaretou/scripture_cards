@@ -30,12 +30,15 @@ class ScriptureSet extends ChangeNotifier {
   final String assetFolder;
   final String title1;
   final String? title2;
+  final String? title1Font; 
+  final String? title2Font; 
   final TextDirection title1Direction;
   final TextDirection? title2Direction;
   final String? img;
   final List<CardInfo> cards;
 
   List<ScriptureSet> sets = [];
+  Uri base = Uri.base;
   bool isLoading = false;
   String? error;
 
@@ -44,6 +47,8 @@ class ScriptureSet extends ChangeNotifier {
     this.assetFolder = '',
     this.title1 = '',
     this.title2,
+    this.title1Font,
+    this.title2Font,
     this.title1Direction = TextDirection.ltr,
     this.title2Direction,
     this.img,
@@ -59,6 +64,8 @@ class ScriptureSet extends ChangeNotifier {
       assetFolder: (json['assetFolder'] ?? '').toString(),
       title1: (json['title1'] ?? '').toString(),
       title2: _nullIfEmpty(json['title2']),
+      title1Font: _nullIfEmpty(json['title1Font']),
+      title2Font: _nullIfEmpty(json['title2Font']),
       title1Direction:
           _parseNullableTextDirection(json['title1Direction']) ??
           TextDirection.ltr,
@@ -83,6 +90,8 @@ class ScriptureSet extends ChangeNotifier {
       'assetFolder': assetFolder,
       'title1': title1,
       'title2': title2,
+      'title1Font': title1Font,
+      'title2Font': title2Font,
       'title1Direction': title1Direction == TextDirection.rtl ? 'RTL' : 'LTR',
       'title2Direction': title2Direction == null
           ? null
@@ -102,7 +111,7 @@ class ScriptureSet extends ChangeNotifier {
   }) async {
     final ownsClient = client == null;
     final httpClient = client ?? http.Client();
-    final base = baseUri ?? Uri.base;
+    base = baseUri ?? Uri.base;
 
     isLoading = true;
     error = null;
@@ -166,18 +175,15 @@ class ScriptureSet extends ChangeNotifier {
       }
 
       sets = loadedSets;
-
-
     } catch (e) {
       error = e.toString();
       rethrow;
     } finally {
       isLoading = false;
-      
+
       if (ownsClient) {
         httpClient.close();
       }
-      
     }
   }
 }
