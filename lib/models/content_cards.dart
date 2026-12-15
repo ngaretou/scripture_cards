@@ -24,7 +24,7 @@ String? _nullIfEmpty(dynamic value) {
 
 class Content {
   final String id;
-  final String title;
+  final String? title;
   final String? subtitle1;
   final String? subtitle2;
   final String? subtitle3;
@@ -35,7 +35,7 @@ class Content {
 
   Content({
     required this.id,
-    required this.title,
+    this.title,
     this.subtitle1,
     this.subtitle2,
     this.subtitle3,
@@ -49,7 +49,7 @@ class Content {
   factory Content.fromJson(Map<String, dynamic> json) {
     return Content(
       id: (json['id'] ?? '').toString(),
-      title: (json['title'] ?? '').toString(),
+      title: _nullIfEmpty(json['title']),
       subtitle1: _nullIfEmpty(json['subtitle1']),
       subtitle2: _nullIfEmpty(json['subtitle2']),
       subtitle3: _nullIfEmpty(json['subtitle3']),

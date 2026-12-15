@@ -63,7 +63,8 @@ class AudioPlayButton extends StatelessWidget {
           );
         }
 
-        final showProgress = isCurrent && (isLoading || isPlaying || progress > 0);
+        final showProgress =
+            isCurrent && (isLoading || isPlaying || progress > 0);
         final progressValue = isLoading ? null : progress;
 
         if (isFab) {
@@ -74,6 +75,7 @@ class AudioPlayButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 FloatingActionButton(
+                  elevation: 0,
                   onPressed: onPressed,
                   shape: const CircleBorder(),
                   child: Icon(icon),

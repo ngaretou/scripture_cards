@@ -104,7 +104,7 @@ class ContentCard extends StatelessWidget {
                             textAlign:
                                 cardInfo.title2Direction == TextDirection.rtl
                                 ? TextAlign.right
-                                : TextAlign.right,
+                                : TextAlign.left,
                           ),
                         ],
                       ),

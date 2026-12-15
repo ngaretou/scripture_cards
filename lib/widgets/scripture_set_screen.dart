@@ -31,65 +31,53 @@ class ScriptureSetScreen extends StatelessWidget {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
     // double width = MediaQuery.sizeOf(context).width;
     return SetScaffold(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 500),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // In flexWeights [1, 3, 3, 1], flex: 1 cards are 1/8 of height
-              // and flex: 3 cards are 3/8. Hide text below the 2/8 midpoint.
-              final minHeightForText = constraints.maxHeight * 0.25;
-              return CarouselView.weighted(
-                enableSplash: false,
-                scrollDirection: Axis.vertical,
-                flexWeights: const [1, 3, 3, 1],
-                itemSnapping: true,
-                onTap: (index) {
-                  final card = set.cards[index];
-                  final mediaId = _mediaIdFor(card);
-                  Provider.of<AudioManager>(
-                    context,
-                    listen: false,
-                  ).stopIfDifferent(mediaId);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DetailScreen(
-                        cardInfo: card,
-                        title1Style:
-                            set.title1TextStyle() ??
-                            DefaultTextStyle.of(context).style,
-                        title2Style:
-                            set.title2TextStyle() ??
-                            DefaultTextStyle.of(context).style,
-                        imageUrl: _imageUrlFor(setProvider.base, card),
-                        audioUrl: _audioUrlFor(setProvider.base, card),
-                        mediaId: mediaId,
-                        album: set.title1,
-                      ),
-                    ),
-                  );
-                },
-                children: set.cards.map((card) {
-                  return ContentCard(
+      sliver: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // In flexWeights [1, 3, 3, 1], flex: 1 cards are 1/8 of height
+          // and flex: 3 cards are 3/8. Hide text below the 2/8 midpoint.
+          final minHeightForText = constraints.maxHeight * 0.25;
+          return CarouselView.weighted(
+            enableSplash: false,
+            scrollDirection: Axis.vertical,
+            flexWeights: const [1, 3, 3, 1],
+            itemSnapping: true,
+            onTap: (index) {
+              final card = set.cards[index];
+              final mediaId = _mediaIdFor(card);
+              Provider.of<AudioManager>(
+                context,
+                listen: false,
+              ).stopIfDifferent(mediaId);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DetailScreen(
                     cardInfo: card,
-                    title1Style:
-                        set.title1TextStyle() ??
-                        DefaultTextStyle.of(context).style,
-                    title2Style:
-                        set.title2TextStyle() ??
-                        DefaultTextStyle.of(context).style,
+                    title1Style: set.title1TextStyle() ?? const TextStyle(),
+                    title2Style: set.title2TextStyle() ?? const TextStyle(),
                     imageUrl: _imageUrlFor(setProvider.base, card),
                     audioUrl: _audioUrlFor(setProvider.base, card),
-                    mediaId: _mediaIdFor(card),
+                    mediaId: mediaId,
                     album: set.title1,
-                    minHeightForText: minHeightForText,
-                  );
-                }).toList(),
+                  ),
+                ),
               );
             },
-          ),
-        ),
+            children: set.cards.map((card) {
+              return ContentCard(
+                cardInfo: card,
+                title1Style: set.title1TextStyle() ?? const TextStyle(),
+                title2Style: set.title2TextStyle() ?? const TextStyle(),
+                imageUrl: _imageUrlFor(setProvider.base, card),
+                audioUrl: _audioUrlFor(setProvider.base, card),
+                mediaId: _mediaIdFor(card),
+                album: set.title1,
+                minHeightForText: minHeightForText,
+              );
+            }).toList(),
+          );
+        },
       ),
     );
   }
