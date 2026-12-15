@@ -7,6 +7,8 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import 'models/scripture_sets.dart';
+import 'services/audio_manager.dart';
+import 'services/theme_manager.dart';
 import 'widgets/scripture_set_screen.dart';
 
 void main() async {
@@ -30,7 +32,11 @@ void main() async {
 
   runApp(
     MultiProvider(
-      providers: [ChangeNotifierProvider(create: (ctx) => ScriptureSet())],
+      providers: [
+        ChangeNotifierProvider(create: (ctx) => ScriptureSet()),
+        ChangeNotifierProvider(create: (ctx) => AudioManager()),
+        ChangeNotifierProvider(create: (ctx) => ThemeManager()),
+      ],
       child: const MyApp(),
     ),
   );
@@ -41,11 +47,19 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.watch<ThemeManager>().themeMode;
     return MaterialApp(
       scrollBehavior: MyCustomScrollBehavior(),
+
       // title: 'Hero Carousel Demo',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.deepPurple, useMaterial3: true),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.deepPurple,
+        brightness: Brightness.dark,
+        useMaterial3: true,
+      ),
+      themeMode: themeMode,
       home: const HomeScreen(),
     );
   }
@@ -180,4 +194,12 @@ class MyCustomScrollBehavior extends ScrollBehavior {
     PointerDeviceKind.trackpad,
     // etc.
   };
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child; // No scrollbar
+  }
 }

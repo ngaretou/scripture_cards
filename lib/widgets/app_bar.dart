@@ -1,0 +1,187 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
+
+import '../services/theme_manager.dart';
+
+class SetScaffold extends StatelessWidget {
+  final Widget child;
+  final Widget? floatingActionButton;
+  const new({required this.child, this.floatingActionButton, super.key});
+
+  Future<void> _showAboutPopup(BuildContext context) async {
+    final info = await PackageInfo.fromPlatform();
+    if (!context.mounted) return;
+
+    final appName = info.appName.isNotEmpty ? info.appName : 'Scripture Cards';
+    final versionText = info.buildNumber.isNotEmpty
+        ? '${info.version} (${info.buildNumber})'
+        : info.version;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: const BoxDecoration(
+                        image: DecorationImage(
+                          image: AssetImage("assets/images/cards.png"),
+                        ),
+                        // color: Colors.transparent,
+                        // borderRadius: BorderRadius.all(Radius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 200),
+                          child: Text(
+                            'Kàrts',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                        ),
+                        Text('Version ${info.version} (${info.buildNumber})'),
+                        const Text('© 2026 Foundational LLC'),
+                      ],
+                    ),
+                  ],
+                ),
+                const Divider(height: 20),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          style: Theme.of(context).textTheme.bodyLarge!
+                              .copyWith(fontStyle: FontStyle.italic),
+                          text: 'Kàddug Yàlla',
+                        ),
+                        TextSpan(
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          text: ' copyright © 2025 La MBS.',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+
+          // Column(
+          //   mainAxisSize: MainAxisSize.min,
+          //   crossAxisAlignment: CrossAxisAlignment.start,
+          //   children: [
+          //     Text('Version: ${info.version}'),
+          //     const SizedBox(height: 4),
+          //     Text('Build: ${info.buildNumber}'),
+          //     const SizedBox(height: 4),
+          //     Text('Package: ${info.packageName}'),
+          //   ],
+          // ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                showLicensePage(
+                  context: context,
+                  applicationName: appName,
+                  applicationVersion: versionText,
+                );
+              },
+              child: const Text('Licenses'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeManager = context.watch<ThemeManager>();
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+
+      appBar: AppBar(
+        automaticallyImplyLeading: true,
+        backgroundColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        actions: [
+          MenuAnchor(
+            menuChildren: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.system,
+                      icon: Icon(Icons.brightness_auto),
+                      label: Text('Auto'),
+                    ),
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.light,
+                      icon: Icon(Icons.light_mode),
+                      label: Text('Clair'),
+                    ),
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.dark,
+                      icon: Icon(Icons.dark_mode),
+                      label: Text('Sombre'),
+                    ),
+                  ],
+                  selected: {themeManager.themeMode},
+                  onSelectionChanged: (selection) {
+                    themeManager.setThemeMode(selection.first);
+                  },
+                ),
+              ),
+              const Divider(height: 1),
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.info_outline),
+                onPressed: () => _showAboutPopup(context),
+                child: const Text('À propos'),
+              ),
+            ],
+            builder: (context, controller, child) {
+              return IconButton(
+                onPressed: () {
+                  if (controller.isOpen) {
+                    controller.close();
+                  } else {
+                    controller.open();
+                  }
+                },
+                icon: const Icon(Icons.more_vert),
+              );
+            },
+          ),
+        ],
+      ),
+      floatingActionButton: floatingActionButton,
+      body: child,
+    );
+  }
+}

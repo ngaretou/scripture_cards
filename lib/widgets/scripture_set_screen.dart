@@ -4,6 +4,8 @@ import 'package:scripture_cards/widgets/detail_screen.dart';
 
 import '../models/content_cards.dart';
 import '../models/scripture_sets.dart';
+import '../services/audio_manager.dart';
+import 'app_bar.dart';
 
 import 'content_card.dart';
 
@@ -17,18 +19,19 @@ class ScriptureSetScreen extends StatelessWidget {
     return '${base}c/${set.assetFolder}/${card.img}';
   }
 
+  String? _audioUrlFor(Uri base, CardInfo card) {
+    if (card.audio == null || card.audio!.isEmpty) return null;
+    return base.resolve('c/${set.assetFolder}/${card.audio}').toString();
+  }
+
+  String _mediaIdFor(CardInfo card) => '${set.id}:${card.id}';
+
   @override
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
     // double width = MediaQuery.sizeOf(context).width;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: Center(
+    return SetScaffold(
+      child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 500),
           child: LayoutBuilder(
@@ -37,11 +40,17 @@ class ScriptureSetScreen extends StatelessWidget {
               // and flex: 3 cards are 3/8. Hide text below the 2/8 midpoint.
               final minHeightForText = constraints.maxHeight * 0.25;
               return CarouselView.weighted(
+                enableSplash: false,
                 scrollDirection: Axis.vertical,
                 flexWeights: const [1, 3, 3, 1],
                 itemSnapping: true,
                 onTap: (index) {
                   final card = set.cards[index];
+                  final mediaId = _mediaIdFor(card);
+                  Provider.of<AudioManager>(
+                    context,
+                    listen: false,
+                  ).stopIfDifferent(mediaId);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -54,6 +63,9 @@ class ScriptureSetScreen extends StatelessWidget {
                             set.title2TextStyle() ??
                             DefaultTextStyle.of(context).style,
                         imageUrl: _imageUrlFor(setProvider.base, card),
+                        audioUrl: _audioUrlFor(setProvider.base, card),
+                        mediaId: mediaId,
+                        album: set.title1,
                       ),
                     ),
                   );
@@ -68,6 +80,9 @@ class ScriptureSetScreen extends StatelessWidget {
                         set.title2TextStyle() ??
                         DefaultTextStyle.of(context).style,
                     imageUrl: _imageUrlFor(setProvider.base, card),
+                    audioUrl: _audioUrlFor(setProvider.base, card),
+                    mediaId: _mediaIdFor(card),
+                    album: set.title1,
                     minHeightForText: minHeightForText,
                   );
                 }).toList(),

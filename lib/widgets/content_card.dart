@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scripture_cards/models/scripture_sets.dart';
 
 import 'dart:math';
 
 import '../models/content_cards.dart';
+import 'audio_play_button.dart';
 
 class ContentCard extends StatelessWidget {
   final CardInfo cardInfo;
   final TextStyle title1Style;
   final TextStyle title2Style;
   final String? imageUrl;
+  final String? audioUrl;
+  final String? mediaId;
+  final String? album;
   final double minHeightForText;
 
   const ContentCard({
@@ -17,6 +20,9 @@ class ContentCard extends StatelessWidget {
     required this.title1Style,
     required this.title2Style,
     required this.imageUrl,
+    this.audioUrl,
+    this.mediaId,
+    this.album,
     this.minHeightForText = 0,
     super.key,
   });
@@ -38,7 +44,19 @@ class ContentCard extends StatelessWidget {
                   if (imageUrl != null)
                     Image.network(imageUrl!, fit: BoxFit.cover),
                   if (imageUrl == null)
-                    Container(color: randomColor(cardInfo.id)),
+                    Image.network(
+                      'https://picsum.photos/id/${Random(cardInfo.id.hashCode).nextInt(1000)}/400/600',
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.network(
+                          'https://picsum.photos/id/${Random(int.parse(cardInfo.id)).nextInt(1000)}/400/600',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(color: randomColor(cardInfo.id));
+                          },
+                        );
+                      },
+                    ),
 
                   Container(
                     decoration: const BoxDecoration(
@@ -93,24 +111,25 @@ class ContentCard extends StatelessWidget {
                     ),
                   ),
 
-                  Positioned(
-                    right: 12,
-                    bottom: 12,
-                    child: AnimatedOpacity(
-                      opacity: showText ? 1 : 0,
-                      duration: Durations.short4,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: Theme.of(context).colorScheme.primaryContainer,
-                        ),
-                        child: IconButton(
-                          onPressed: () {},
-                          icon: Icon(Icons.play_arrow),
+                  if (audioUrl != null && audioUrl!.isNotEmpty)
+                    Positioned(
+                      right: 12,
+                      bottom: 12,
+                      child: AnimatedOpacity(
+                        opacity: showText ? 1 : 0,
+                        duration: Durations.short4,
+                        child: AudioPlayButton(
+                          mediaId: mediaId ?? cardInfo.id,
+                          audioUrl: audioUrl,
+                          title: cardInfo.title1,
+                          album: album,
+                          artist: cardInfo.title2.isNotEmpty
+                              ? cardInfo.title2
+                              : null,
+                          artUrl: imageUrl,
                         ),
                       ),
                     ),
-                  ),
                 ],
               );
             },
