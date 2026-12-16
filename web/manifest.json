@@ -1,11 +1,11 @@
 {
-  "name": "scripture_cards",
-  "short_name": "scripture_cards",
+  "name": "Ay Kàrt",
+  "short_name": "ay_kart",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0175C2",
   "theme_color": "#0175C2",
-  "description": "A new Flutter project.",
+  "description": "Kàddug Yàlla ci ay kàrt",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

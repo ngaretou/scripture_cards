@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../utils/usfm_composer.dart';
 
@@ -6,6 +7,8 @@ import '../models/content_cards.dart';
 import 'audio_play_button.dart';
 import 'app_bar_menu.dart';
 import 'app_bar.dart';
+
+// TODO this hardcodes Harmattan for AS - make this a card level choice
 
 class DetailScreen extends StatelessWidget {
   final CardInfo cardInfo;
@@ -47,14 +50,11 @@ class DetailScreen extends StatelessWidget {
         bodyWidgets.add(
           Text(
             text,
-            style: textStyle,
+            style: content.textDirection == .rtl
+                ? GoogleFonts.harmattan(textStyle: textStyle)
+                : textStyle,
             textDirection: content.textDirection,
             textAlign: TextAlign.center,
-            // centered != null
-            //     ? TextAlign.center
-            //     : cardInfo.title1Direction == TextDirection.ltr
-            //     ? TextAlign.left
-            //     : TextAlign.right,
           ),
         );
       }
@@ -69,7 +69,7 @@ class DetailScreen extends StatelessWidget {
                   theme.textTheme.bodyLarge?.color ??
                   theme.colorScheme.onSurface,
             );
-    final rtlSize = bodyBaseStyle.fontSize! * 1.2;
+    final rtlSize = bodyBaseStyle.fontSize! * 1.5;
 
     for (Content content in contents) {
       testAndAdd(
@@ -116,13 +116,16 @@ class DetailScreen extends StatelessWidget {
               content,
               baseStyle: content.textDirection == TextDirection.ltr
                   ? bodyBaseStyle
-                  : bodyBaseStyle.copyWith(fontSize: rtlSize),
+                  : GoogleFonts.harmattan(
+                      textStyle: bodyBaseStyle.copyWith(fontSize: rtlSize),
+                    ),
             ),
           ),
           textDirection: content.textDirection,
         ),
       );
       testAndAdd(content.reference, content, cardInfo);
+      bodyWidgets.add(const SizedBox(height: 24));
       bodyWidgets.add(
         Divider(
           thickness: 2,
@@ -136,6 +139,8 @@ class DetailScreen extends StatelessWidget {
       bodyWidgets.add(const SizedBox(height: 24));
     }
     bodyWidgets.add(SizedBox(height: 60));
+
+    final double titleBaseTextSize = 18;
     return SetScaffold(
       sliver: true,
       floatingActionButton: (audioUrl == null || audioUrl!.isEmpty)
@@ -155,58 +160,81 @@ class DetailScreen extends StatelessWidget {
             expandedHeight: 450,
             pinned: true,
 
-            flexibleSpace: FlexibleSpaceBar(
-              expandedTitleScale: 1.0,
+            flexibleSpace: LayoutBuilder(
+              builder: (context, constraints) {
+                final totalTopSpace =
+                    kToolbarHeight + MediaQuery.of(context).padding.top;
+                final percent =
+                    ((constraints.maxHeight - totalTopSpace) /
+                    (200 - totalTopSpace));
 
-              titlePadding: .only(left: 24, right: 24, bottom: 12),
-              title: Text(
-                cardInfo.title1,
-                style: title1Style.copyWith(
-                  fontSize: 20,
-                  // color: Colors.white,
-                  fontWeight: .bold,
-                ),
-                textDirection: cardInfo.title1Direction,
-                textAlign: TextAlign.center,
-                // maxLines: 1,
-                overflow: .fade,
-              ),
-              // title: Text(
-              //   cardInfo.title1,
-              //   style: title1Style.copyWith(
-              //     fontSize: 20,
-              //     color: Colors.white,
-              //     fontWeight: .bold,
-              //   ),
-              //   textDirection: cardInfo.title1Direction,
-              //   textAlign: cardInfo.title1Direction == TextDirection.ltr
-              //       ? TextAlign.left
-              //       : TextAlign.right,
-              //   // overflow: .ellipsis,
-              // ),
-              background: Hero(
-                tag: cardInfo.id,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (imageUrl != null)
-                      Image.network(imageUrl!, fit: BoxFit.cover),
-                    if (imageUrl == null) Container(color: Colors.amber),
+                final isCollapsed = percent < 0.3; // 80% collapsed
 
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: Theme.brightnessOf(context) == Brightness.dark
-                              ? [Colors.black54, Colors.black12]
-                              : [Colors.white54, Colors.white12],
+                return FlexibleSpaceBar(
+                  expandedTitleScale: 1.3,
+
+                  titlePadding: isCollapsed
+                      ? .only(left: 56, right: 56, bottom: 12)
+                      : .only(left: 12, right: 12, bottom: 12),
+                  centerTitle: true,
+                  title: isCollapsed
+                      ? Text(
+                          key: ValueKey('collapsed'),
+                          cardInfo.title1,
+                          style: title1Style.copyWith(
+                            fontSize:
+                                cardInfo.title1Direction == TextDirection.ltr
+                                ? titleBaseTextSize
+                                : titleBaseTextSize * 1.67,
+                            // color: Colors.white,
+                            fontWeight: .bold,
+                          ),
+                          textDirection: cardInfo.title1Direction,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        )
+                      : Text(
+                          key: ValueKey('full title'),
+                          cardInfo.title1,
+                          style: title1Style.copyWith(
+                            fontSize:
+                                cardInfo.title1Direction == TextDirection.ltr
+                                ? titleBaseTextSize
+                                : titleBaseTextSize * 1.67,
+                            // color: Colors.white,
+                            fontWeight: .bold,
+                          ),
+                          textDirection: cardInfo.title1Direction,
+                          textAlign: TextAlign.center,
                         ),
-                      ),
+
+                  background: Hero(
+                    tag: cardInfo.id,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (imageUrl != null)
+                          Image.network(imageUrl!, fit: BoxFit.cover),
+                        if (imageUrl == null) Container(color: Colors.amber),
+
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors:
+                                  Theme.brightnessOf(context) == Brightness.dark
+                                  ? [Colors.black54, Colors.black12]
+                                  : [Colors.white54, Colors.white12],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
             actions: [AppBarMenu()],
           ),
@@ -217,10 +245,13 @@ class DetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // this is the below hero header title2. It's a bit bigger than 1.5 as the hero grows the title as well
                   Text(
                     cardInfo.title2,
                     style: title2Style.copyWith(
-                      fontSize: 28,
+                      fontSize: cardInfo.title2Direction == TextDirection.ltr
+                          ? titleBaseTextSize
+                          : titleBaseTextSize * 1.67,
                       // color: Colors.white,
                       fontWeight: .bold,
                     ),

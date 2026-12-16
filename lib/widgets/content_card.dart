@@ -82,7 +82,10 @@ class ContentCard extends StatelessWidget {
                           Text(
                             cardInfo.title1,
                             style: title1Style.copyWith(
-                              fontSize: 20,
+                              fontSize:
+                                  cardInfo.title1Direction == TextDirection.ltr
+                                  ? 20
+                                  : 30,
                               color: Colors.white,
                               fontWeight: .bold,
                             ),
@@ -96,7 +99,10 @@ class ContentCard extends StatelessWidget {
                           Text(
                             cardInfo.title2,
                             style: title2Style.copyWith(
-                              fontSize: 30,
+                              fontSize:
+                                  cardInfo.title1Direction == TextDirection.ltr
+                                  ? 20
+                                  : 30,
                               color: Colors.white,
                               fontWeight: .bold,
                             ),

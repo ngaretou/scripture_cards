@@ -2,15 +2,21 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:scripture_cards/services/app_settings.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'models/scripture_sets.dart';
 import 'services/audio_manager.dart';
 import 'services/theme_manager.dart';
 import 'widgets/scripture_set_screen.dart';
+
+late Box userPrefsBox;
 
 void main() async {
   //This is to preserve the splash screen til loading is done
@@ -18,25 +24,39 @@ void main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   await JustAudioBackground.init(
-    androidNotificationChannelId: 'org.sim.pbs',
-    androidNotificationChannelName: 'Livros',
+    androidNotificationChannelId: 'llc.foundational.kart',
+    androidNotificationChannelName: 'ay_kart',
     // androidNotificationOngoing: true,
     // androidStopForegroundOnPause: true,
     // This androidNotificationIcon must be protected from R8 by android/app/src/main/res/raw/keep.xml
     // no file extension, e.g. .png here!
-    androidNotificationIcon: "drawable/ic_stat_name",
+    // androidNotificationIcon: "drawable/ic_stat_name",
     // create with https://romannurik.github.io/AndroidAssetStudio/index.html
   );
 
   // SystemUiMode.edgeToEdge mandatory/default/unchangeable on Android
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
+  if (kIsWeb) {
+    await Hive.initFlutter();
+  } else {
+    await Hive.initFlutter((await getApplicationSupportDirectory()).path);
+  }
+  userPrefsBox = await Hive.openBox('userPrefs');
+
+  final themeManager = ThemeManager();
+  await themeManager.init();
+
+  final appSettings = AppSettings();
+  await appSettings.init();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (ctx) => ScriptureSet()),
         ChangeNotifierProvider(create: (ctx) => AudioManager()),
-        ChangeNotifierProvider(create: (ctx) => ThemeManager()),
+        ChangeNotifierProvider.value(value: themeManager),
+        ChangeNotifierProvider.value(value: appSettings),
       ],
       child: const MyApp(),
     ),
@@ -50,11 +70,24 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeMode = context.watch<ThemeManager>().themeMode;
     return MaterialApp(
+      builder: (context, child) {
+        final settings = context.watch<AppSettings>();
+
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(settings.textScale)),
+          child: child!,
+        );
+      },
       scrollBehavior: MyCustomScrollBehavior(),
 
       // title: 'Hero Carousel Demo',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.deepPurple, useMaterial3: true),
+      theme: ThemeData(
+        colorSchemeSeed: Colors.deepPurple,
+        useMaterial3: true,
+        textTheme: GoogleFonts.robotoTextTheme(),
+      ),
       darkTheme: ThemeData(
         colorSchemeSeed: Colors.deepPurple,
         brightness: Brightness.dark,
@@ -79,19 +112,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     if (kIsWeb) {
-      _dataInit = Provider.of<ScriptureSet>(context, listen: false)
-          .initialiseScriptureSets()
-          .whenComplete(() {
-            FlutterNativeSplash.remove();
-          });
+      _dataInit = Provider.of<ScriptureSet>(
+        context,
+        listen: false,
+      ).initialiseScriptureSets();
     } else {
       _dataInit = Provider.of<ScriptureSet>(context, listen: false)
           .initialiseScriptureSets(
             baseUri: Uri.parse('https://kaddugyalla.com/kart/'),
-          )
-          .whenComplete(() {
-            FlutterNativeSplash.remove();
-          });
+          );
     }
 
     super.initState();
@@ -100,6 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
+    FlutterNativeSplash.remove();
     return Scaffold(
       body: FutureBuilder(
         future: _dataInit,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
+import '../services/app_settings.dart';
 import '../services/theme_manager.dart';
 
 class AppBarMenu extends StatelessWidget {
@@ -124,6 +125,37 @@ class AppBarMenu extends StatelessWidget {
       menuChildren: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Text(
+                'Taille de la police : ',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              // const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.text_decrease),
+                onPressed: () {
+                  context.read<AppSettings>().decreaseText();
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.settings_backup_restore),
+                onPressed: () {
+                  context.read<AppSettings>().resetText();
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.text_increase),
+                onPressed: () {
+                  context.read<AppSettings>().increaseText();
+                },
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: SegmentedButton<ThemeMode>(
             showSelectedIcon: false,
             segments: const [
@@ -149,7 +181,7 @@ class AppBarMenu extends StatelessWidget {
             },
           ),
         ),
-        const Divider(height: 1),
+        const Divider(height: 6),
         MenuItemButton(
           leadingIcon: const Icon(Icons.info_outline),
           onPressed: () => _showAboutPopup(context),

@@ -27,7 +27,7 @@ class SetScaffold extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Scaffold(
-              extendBodyBehindAppBar: true,
+              extendBodyBehindAppBar: false,
               floatingActionButton: floatingActionButton,
               body: child,
             ),
