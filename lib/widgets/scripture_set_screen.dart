@@ -38,6 +38,7 @@ class ScriptureSetScreen extends StatelessWidget {
           // and flex: 3 cards are 3/8. Hide text below the 2/8 midpoint.
           final minHeightForText = constraints.maxHeight * 0.25;
           return CarouselView.weighted(
+            padding: .symmetric(horizontal: 8),
             enableSplash: false,
             scrollDirection: Axis.vertical,
             flexWeights: const [1, 3, 3, 1],

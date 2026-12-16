@@ -100,7 +100,7 @@ class ContentCard extends StatelessWidget {
                             cardInfo.title2,
                             style: title2Style.copyWith(
                               fontSize:
-                                  cardInfo.title1Direction == TextDirection.ltr
+                                  cardInfo.title2Direction == TextDirection.ltr
                                   ? 20
                                   : 30,
                               color: Colors.white,

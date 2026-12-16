@@ -50,11 +50,14 @@ void main() async {
   final appSettings = AppSettings();
   await appSettings.init();
 
+  final audioManager = AudioManager();
+  await audioManager.init();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (ctx) => ScriptureSet()),
-        ChangeNotifierProvider(create: (ctx) => AudioManager()),
+        ChangeNotifierProvider.value(value: audioManager),
         ChangeNotifierProvider.value(value: themeManager),
         ChangeNotifierProvider.value(value: appSettings),
       ],

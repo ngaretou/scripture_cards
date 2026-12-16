@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:scripture_cards/services/audio_manager.dart';
 
 import '../services/app_settings.dart';
 import '../services/theme_manager.dart';
+import 'qr_share.dart';
 
 class AppBarMenu extends StatelessWidget {
   const new({super.key});
@@ -121,65 +123,123 @@ class AppBarMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeManager = context.watch<ThemeManager>();
+    final shareData = [
+      ShareAppData(
+        label: 'Ay Kàrt',
+        shareApp: ShareApp.site,
+        link: 'https://kaddugyalla.com/kart',
+        icon: Icons.web,
+      ),
+    ];
     return MenuAnchor(
-      menuChildren: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Text(
-                'Taille de la police : ',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              // const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.text_decrease),
-                onPressed: () {
-                  context.read<AppSettings>().decreaseText();
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.settings_backup_restore),
-                onPressed: () {
-                  context.read<AppSettings>().resetText();
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.text_increase),
-                onPressed: () {
-                  context.read<AppSettings>().increaseText();
-                },
-              ),
-            ],
-          ),
+      style: MenuStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: SegmentedButton<ThemeMode>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.system,
-                icon: Icon(Icons.brightness_auto),
-                label: Text('Auto'),
+      ),
+
+      menuChildren: [
+        Card(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Text(
+                      'Taille de la police : ',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    // const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.text_decrease),
+                      onPressed: () {
+                        context.read<AppSettings>().decreaseText();
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.restore),
+                      onPressed: () {
+                        context.read<AppSettings>().resetText();
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.text_increase),
+                      onPressed: () {
+                        context.read<AppSettings>().increaseText();
+                      },
+                    ),
+                  ],
+                ),
               ),
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.light,
-                icon: Icon(Icons.light_mode),
-                label: Text('Clair'),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Text(
+                      'Vitesse de lecture : ',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    // const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_downward),
+                      onPressed: () {
+                        context.read<AudioManager>().decreaseSpeed();
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.settings_backup_restore),
+                      onPressed: () {
+                        context.read<AudioManager>().resetSpeed();
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_upward),
+                      onPressed: () {
+                        context.read<AudioManager>().increaseSpeed();
+                      },
+                    ),
+                  ],
+                ),
               ),
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.dark,
-                icon: Icon(Icons.dark_mode),
-                label: Text('Sombre'),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.system,
+                      icon: Icon(Icons.brightness_auto),
+                      label: Text('Auto'),
+                    ),
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.light,
+                      icon: Icon(Icons.light_mode),
+                      label: Text('Clair'),
+                    ),
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.dark,
+                      icon: Icon(Icons.dark_mode),
+                      label: Text('Sombre'),
+                    ),
+                  ],
+                  selected: {themeManager.themeMode},
+                  onSelectionChanged: (selection) {
+                    themeManager.setThemeMode(selection.first);
+                  },
+                ),
               ),
             ],
-            selected: {themeManager.themeMode},
-            onSelectionChanged: (selection) {
-              themeManager.setThemeMode(selection.first);
-            },
           ),
+
+          // padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.share),
+          onPressed: () => showQrShare(context, shareData, 'Ay Kàrt'),
+          child: const Text('Partager'),
         ),
         const Divider(height: 6),
         MenuItemButton(

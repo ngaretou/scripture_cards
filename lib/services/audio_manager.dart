@@ -4,6 +4,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:scripture_cards/main.dart';
 
 /// Manages single-track audio playback across navigation using [just_audio]
 /// and [just_audio_background] metadata.
@@ -27,8 +28,8 @@ class AudioManager extends ChangeNotifier {
   late final StreamSubscription<Duration?> _durationSub;
 
   AudioManager({AudioPlayer? player})
-      : _player = player ?? AudioPlayer(),
-        _ownsPlayer = player == null {
+    : _player = player ?? AudioPlayer(),
+      _ownsPlayer = player == null {
     _playerStateSub = _player.playerStateStream.listen(_onPlayerStateChanged);
     _positionSub = _player.positionStream.listen(_onPositionChanged);
     _durationSub = _player.durationStream.listen(_onDurationChanged);
@@ -41,6 +42,28 @@ class AudioManager extends ChangeNotifier {
   bool get isPlaying => _isPlaying;
   bool get isLoading => _isLoading;
   String? get error => _error;
+
+  double get playerSpeed => _player.speed;
+
+  Future<void> init() async {
+    final speed = userPrefsBox.get('speed') ?? 0.8;
+    _player.setSpeed(speed);
+  }
+
+  Future<void> increaseSpeed() async {
+    await _player.setSpeed((_player.speed + 0.1).clamp(0.6, 2));
+    userPrefsBox.put('speed', _player.speed);
+  }
+
+  Future<void> decreaseSpeed() async {
+    await _player.setSpeed((_player.speed - 0.1).clamp(0.6, 2));
+    userPrefsBox.put('speed', _player.speed);
+  }
+
+  Future<void> resetSpeed() async {
+    await _player.setSpeed(0.8);
+    userPrefsBox.put('speed', _player.speed);
+  }
 
   bool isCurrent(String mediaId) => _currentMediaId == mediaId;
 
