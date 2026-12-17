@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:scripture_cards/services/audio_manager.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import '../services/audio_manager.dart';
+import '../utils/usfm_composer.dart';
 import '../models/scripture_sets.dart';
 import '../services/app_settings.dart';
 import '../services/theme_manager.dart';
@@ -121,25 +123,156 @@ class AppBarMenu extends StatelessWidget {
     );
   }
 
-  Future<void> _showSetInfoPopup(BuildContext context) async {
-    // the check for whether or not the set is set or not occurs before we get here
-    if (!context.mounted) return;
+  Future<void> _showSetInfoPopup(BuildContext context, ScriptureSet set) async {
+    double heightPercentage = .9;
 
-    await showDialog<void>(
+    showModalBottomSheet(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          content: SingleChildScrollView(
-            child: ListBody(children: [Text('info'), Text('intro')]),
-          ),
+      showDragHandle: true,
 
-          actions: [
-            ElevatedButton(onPressed: () {}, child: const Text('Licenses')),
-            ElevatedButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Close'),
+      // color must be set in the container below as when theme changes that does change
+      // but this doesn't and we have theme change button in this sheet at times
+      // backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      // scrollControlDisabledMaxHeightRatio: heightPercentage,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(10.0),
+          topRight: Radius.circular(10.0),
+        ),
+      ),
+      builder: (context) {
+        return DraggableScrollableSheet(
+          expand: false,
+          snap: true,
+          snapSizes: [heightPercentage],
+          initialChildSize: heightPercentage,
+          minChildSize: .2,
+          // no way to get SafeArea consistently so go to 95%
+          // don't want handle to get hidden behind state bar
+          maxChildSize: .95,
+          shouldCloseOnMinExtent: true,
+          builder: (context, scrollController) => SingleChildScrollView(
+            controller: scrollController,
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 400),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 0.0,
+                    horizontal: 16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        set.title1,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                        textAlign: .center,
+                      ),
+                      if (set.introTitle1 != null)
+                        Text(
+                          set.introTitle1!,
+                          style: Theme.of(context).textTheme.titleMedium,
+                          textAlign: .center,
+                        ),
+                      Divider(indent: 40, endIndent: 40),
+                      Text.rich(
+                        TextSpan(
+                          children: UsfmComposer.composeFromText(
+                            set.introText1!,
+                            textDirection: set.direction1,
+                            baseStyle: set.direction1 == .ltr
+                                ? Theme.of(context).textTheme.bodyLarge!
+                                : GoogleFonts.harmattan(
+                                    textStyle: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge!
+                                        .copyWith(
+                                          fontSize:
+                                              Theme.of(context)
+                                                  .textTheme
+                                                  .bodyLarge!
+                                                  .fontSize! *
+                                              1.5,
+                                        ),
+                                  ),
+                          ),
+                        ),
+                        textDirection: set.direction1,
+                      ),
+                      SizedBox(height: 12),
+                      if (set.introText2 != null) Divider(thickness: 2),
+                      if (set.introText2 != null)
+                        Text(
+                          set.title2!,
+                          style: GoogleFonts.harmattan(
+                            textStyle: Theme.of(context)
+                                .textTheme
+                                .headlineSmall!
+                                .copyWith(
+                                  fontSize:
+                                      Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall!
+                                          .fontSize! *
+                                      1.5,
+                                ),
+                          ),
+                          textAlign: .center,
+                        ),
+                      if (set.introTitle2 != null)
+                        Text(
+                          set.introTitle2!,
+                          style: GoogleFonts.harmattan(
+                            textStyle: Theme.of(context).textTheme.titleMedium!
+                                .copyWith(
+                                  fontSize:
+                                      Theme.of(context)
+                                          .textTheme
+                                          .titleMedium!
+                                          .fontSize! *
+                                      1.5,
+                                ),
+                          ),
+                          textAlign: .center,
+                        ),
+                      if (set.introText2 != null)
+                        Divider(indent: 40, endIndent: 40),
+                      if (set.introText2 != null)
+                        Text.rich(
+                          TextSpan(
+                            children: UsfmComposer.composeFromText(
+                              set.introText2!,
+                              textDirection: set.direction2!,
+                              baseStyle: set.direction2 == .ltr
+                                  ? Theme.of(context).textTheme.bodyLarge!
+                                  : GoogleFonts.harmattan(
+                                      textStyle: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge!
+                                          .copyWith(
+                                            fontSize:
+                                                Theme.of(context)
+                                                    .textTheme
+                                                    .bodyLarge!
+                                                    .fontSize! *
+                                                1.5,
+                                          ),
+                                    ),
+                            ),
+                          ),
+                          textDirection: set.direction2,
+                        ),
+
+                      const SizedBox(height: 50),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ],
+          ),
         );
       },
     );
@@ -148,8 +281,20 @@ class AppBarMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
-    ScriptureSet? set = setProvider.currentSet!;
+    ScriptureSet set = setProvider.currentSet!;
     bool hasIntro = set.introText1 != null && set.introText1 != '';
+    String oneLineTitle = set.title1.replaceAll('\u2028', '');
+
+    // void printUnicode(String text) {
+    //   for (final rune in text.runes) {
+    //     final char = String.fromCharCode(rune);
+    //     final hex = rune.toRadixString(16).toUpperCase().padLeft(4, '0');
+
+    //     print('$char : U+$hex');
+    //   }
+    // }
+
+    // printUnicode(set.title1);
 
     final themeManager = context.watch<ThemeManager>();
     final shareData = [
@@ -268,19 +413,31 @@ class AppBarMenu extends StatelessWidget {
         if (hasIntro)
           MenuItemButton(
             leadingIcon: const Icon(Icons.question_mark),
-            onPressed: () => _showSetInfoPopup(context),
-            child: Text.rich(
-              TextSpan(
-                style: Theme.of(context).textTheme.labelMedium,
-                children: [
-                  TextSpan(text: 'À propos de: '),
-                  TextSpan(
-                    text: set.title1,
-                    style: TextStyle(fontStyle: FontStyle.italic),
-                  ),
-                ],
-              ),
+            onPressed: () => _showSetInfoPopup(context, set),
+            child: Column(
+              mainAxisAlignment: .center,
+              crossAxisAlignment: .start,
+              children: [
+                Text('À propos de:'),
+                Text(
+                  oneLineTitle,
+                  style: TextStyle(fontStyle: FontStyle.italic),
+                ),
+              ],
             ),
+            // Text.rich(
+            //   TextSpan(
+            //     style: Theme.of(context).textTheme.labelLarge,
+            //     children: [
+            //       TextSpan(text: 'À propos de: \n'),
+            //       TextSpan(
+            //         text: set.title1,
+            //         style: TextStyle(fontStyle: FontStyle.italic),
+            //       ),
+            //     ],
+
+            //   ),
+            // ),
           ),
         const Divider(height: 6),
         MenuItemButton(

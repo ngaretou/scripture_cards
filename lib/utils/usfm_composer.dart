@@ -79,6 +79,9 @@ class UsfmComposer {
         ? baseStyle.copyWith(fontSize: baseStyle.fontSize! + rtlFontSizeDelta)
         : baseStyle;
 
+    // handle spaces before/after fancy french quote marks
+    text = text.replaceAll('« ', '«\u00A0');
+    text = text.replaceAll(' »', '\u00A0»');
     // Fast path for plain text with no USFM backslash markers.
     if (!text.contains('\\')) {
       return [TextSpan(text: text, style: effectiveBaseStyle)];
