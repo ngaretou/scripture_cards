@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scripture_cards/models/content_cards.dart';
 
@@ -31,7 +29,7 @@ void main() {
 
       expect(content.title, 'Section Heading');
       expect(content.subtitle1, isNull);
-      expect(content.textDirection, TextDirection.rtl);
+      
 
       final json = content.toJson();
       expect(json['title'], 'Section Heading');
@@ -41,7 +39,7 @@ void main() {
       final roundTripped = Content.fromJson(json);
       expect(roundTripped.title, 'Section Heading');
       expect(roundTripped.subtitle1, isNull);
-      expect(roundTripped.textDirection, TextDirection.rtl);
+      
     });
 
     test('toJson preserves null title and round-trips as null', () {

@@ -247,8 +247,6 @@ void main() {
           id: 'c1',
           title1: 'Title 1',
           title2: 'Title 2',
-          title1Direction: TextDirection.ltr,
-          title2Direction: TextDirection.ltr,
           audio: audio,
           cardContent: [
             Content(id: 'c1', title: 'Title 1', text: 'Body text'),

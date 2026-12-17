@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dart:math';
 
+import 'package:provider/provider.dart';
+
 import '../models/content_cards.dart';
 import 'audio_play_button.dart';
+import '../models/scripture_sets.dart';
 
 class ContentCard extends StatelessWidget {
   final CardInfo cardInfo;
@@ -29,6 +32,9 @@ class ContentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final setProvider = Provider.of<ScriptureSet>(context, listen: false);
+    ScriptureSet set = setProvider.currentSet!;
+    
     return Hero(
       tag: cardInfo.id,
       child: Material(
@@ -83,15 +89,15 @@ class ContentCard extends StatelessWidget {
                             cardInfo.title1,
                             style: title1Style.copyWith(
                               fontSize:
-                                  cardInfo.title1Direction == TextDirection.ltr
+                                  set.direction1 == TextDirection.ltr
                                   ? 20
                                   : 30,
                               color: Colors.white,
                               fontWeight: .bold,
                             ),
-                            textDirection: cardInfo.title1Direction,
+                            textDirection: set.direction1,
                             textAlign:
-                                cardInfo.title1Direction == TextDirection.ltr
+                                set.direction1 == TextDirection.ltr
                                 ? TextAlign.left
                                 : TextAlign.right,
                           ),
@@ -100,15 +106,15 @@ class ContentCard extends StatelessWidget {
                             cardInfo.title2,
                             style: title2Style.copyWith(
                               fontSize:
-                                  cardInfo.title2Direction == TextDirection.ltr
+                                  set.direction2 == TextDirection.ltr
                                   ? 20
                                   : 30,
                               color: Colors.white,
                               fontWeight: .bold,
                             ),
-                            textDirection: cardInfo.title2Direction,
+                            textDirection: set.direction2,
                             textAlign:
-                                cardInfo.title2Direction == TextDirection.rtl
+                                set.direction2 == TextDirection.rtl
                                 ? TextAlign.right
                                 : TextAlign.left,
                           ),

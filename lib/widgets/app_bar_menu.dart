@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:scripture_cards/services/audio_manager.dart';
 
+import '../models/scripture_sets.dart';
 import '../services/app_settings.dart';
 import '../services/theme_manager.dart';
 import 'qr_share.dart';
@@ -120,8 +121,36 @@ class AppBarMenu extends StatelessWidget {
     );
   }
 
+  Future<void> _showSetInfoPopup(BuildContext context) async {
+    // the check for whether or not the set is set or not occurs before we get here
+    if (!context.mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          content: SingleChildScrollView(
+            child: ListBody(children: [Text('info'), Text('intro')]),
+          ),
+
+          actions: [
+            ElevatedButton(onPressed: () {}, child: const Text('Licenses')),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final setProvider = Provider.of<ScriptureSet>(context, listen: false);
+    ScriptureSet? set = setProvider.currentSet!;
+    bool hasIntro = set.introText1 != null && set.introText1 != '';
+
     final themeManager = context.watch<ThemeManager>();
     final shareData = [
       ShareAppData(
@@ -190,7 +219,7 @@ class AppBarMenu extends StatelessWidget {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.settings_backup_restore),
+                      icon: const Icon(Icons.restore),
                       onPressed: () {
                         context.read<AudioManager>().resetSpeed();
                       },
@@ -236,6 +265,24 @@ class AppBarMenu extends StatelessWidget {
 
           // padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
+        if (hasIntro)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.question_mark),
+            onPressed: () => _showSetInfoPopup(context),
+            child: Text.rich(
+              TextSpan(
+                style: Theme.of(context).textTheme.labelMedium,
+                children: [
+                  TextSpan(text: 'À propos de: '),
+                  TextSpan(
+                    text: set.title1,
+                    style: TextStyle(fontStyle: FontStyle.italic),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const Divider(height: 6),
         MenuItemButton(
           leadingIcon: const Icon(Icons.share),
           onPressed: () => showQrShare(context, shareData, 'Ay Kàrt'),

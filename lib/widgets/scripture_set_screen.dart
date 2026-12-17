@@ -29,7 +29,8 @@ class ScriptureSetScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
-    // double width = MediaQuery.sizeOf(context).width;
+    setProvider.setCurrentSet(set);
+    
     return SetScaffold(
       sliver: false,
       child: LayoutBuilder(
@@ -38,7 +39,7 @@ class ScriptureSetScreen extends StatelessWidget {
           // and flex: 3 cards are 3/8. Hide text below the 2/8 midpoint.
           final minHeightForText = constraints.maxHeight * 0.25;
           return CarouselView.weighted(
-            padding: .symmetric(horizontal: 8),
+            padding: .symmetric(horizontal: 8, vertical: 4),
             enableSplash: false,
             scrollDirection: Axis.vertical,
             flexWeights: const [1, 3, 3, 1],

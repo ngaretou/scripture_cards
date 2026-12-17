@@ -11,13 +11,12 @@ void main() {
       id: '1',
       title1: 'Title 1',
       title2: 'Title 2',
-      title1Direction: TextDirection.ltr,
-      title2Direction: TextDirection.rtl,
+      
       cardContent: [
         Content(
           id: '1',
           text: text,
-          textDirection: TextDirection.ltr,
+          
         ),
       ],
     );

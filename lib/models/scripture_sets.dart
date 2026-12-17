@@ -37,10 +37,14 @@ class ScriptureSet extends ChangeNotifier {
   final String assetFolder;
   final String title1;
   final String? title2;
-  final String? title1Font; 
-  final String? title2Font; 
-  final TextDirection title1Direction;
-  final TextDirection? title2Direction;
+  final String? font1;
+  final String? font2;
+  final TextDirection direction1;
+  final TextDirection? direction2;
+  final String? introTitle1;
+  final String? introTitle2;
+  final String? introText1;
+  final String? introText2;
   final String? img;
   final List<CardInfo> cards;
 
@@ -54,10 +58,14 @@ class ScriptureSet extends ChangeNotifier {
     this.assetFolder = '',
     this.title1 = '',
     this.title2,
-    this.title1Font,
-    this.title2Font,
-    this.title1Direction = TextDirection.ltr,
-    this.title2Direction,
+    this.font1,
+    this.font2,
+    this.direction1 = TextDirection.ltr,
+    this.direction2,
+    this.introTitle1,
+    this.introTitle2,
+    this.introText1,
+    this.introText2,
     this.img,
     this.cards = const [],
   });
@@ -71,12 +79,16 @@ class ScriptureSet extends ChangeNotifier {
       assetFolder: (json['assetFolder'] ?? '').toString(),
       title1: (json['title1'] ?? '').toString(),
       title2: _nullIfEmpty(json['title2']),
-      title1Font: _nullIfEmptyTrimmed(json['title1Font']),
-      title2Font: _nullIfEmptyTrimmed(json['title2Font']),
-      title1Direction:
-          _parseNullableTextDirection(json['title1Direction']) ??
+      font1: _nullIfEmptyTrimmed(json['font1']),
+      font2: _nullIfEmptyTrimmed(json['font2']),
+      direction1:
+          _parseNullableTextDirection(json['direction1']) ??
           TextDirection.ltr,
-      title2Direction: _parseNullableTextDirection(json['title2Direction']),
+      direction2: _parseNullableTextDirection(json['direction2']),
+      introTitle1: _nullIfEmpty(json['introTitle1']),
+      introTitle2: _nullIfEmpty(json['introTitle2']),
+      introText1: _nullIfEmpty(json['introText1']),
+      introText2: _nullIfEmpty(json['introText2']),
       img: _nullIfEmpty(json['img']),
       cards: cards.isNotEmpty
           ? cards
@@ -97,15 +109,25 @@ class ScriptureSet extends ChangeNotifier {
       'assetFolder': assetFolder,
       'title1': title1,
       'title2': title2,
-      'title1Font': title1Font,
-      'title2Font': title2Font,
-      'title1Direction': title1Direction == TextDirection.rtl ? 'RTL' : 'LTR',
-      'title2Direction': title2Direction == null
+      'font1': font1,
+      'font2': font2,
+      'direction1': direction1 == TextDirection.rtl ? 'RTL' : 'LTR',
+      'direction2': direction2 == null
           ? null
-          : (title2Direction == TextDirection.rtl ? 'RTL' : 'LTR'),
+          : (direction2 == TextDirection.rtl ? 'RTL' : 'LTR'),
+      'introTitle1': introTitle1,
+      'introTitle2': introTitle2,
+      'introText1': introText1,
+      'introText2': introText2,
       'img': img,
       'cards': cards.map((e) => e.toJson()).toList(),
     };
+  }
+
+  ScriptureSet? currentSet;
+
+  void setCurrentSet(ScriptureSet set) {
+    currentSet = set;
   }
 
   /// Fetches `c/sets.csv` from [baseUri] (defaults to [Uri.base]), converts it
@@ -206,21 +228,21 @@ class ScriptureSet extends ChangeNotifier {
     return GoogleFontsLite.getFont(fontFamily, textStyle: baseStyle);
   }
 
-  /// Returns a [TextStyle] with [title1Font] applied to [baseStyle], or
-  /// [baseStyle] if [title1Font] is null or unavailable.
+  /// Returns a [TextStyle] with [font1] applied to [baseStyle], or
+  /// [baseStyle] if [font1] is null or unavailable.
   TextStyle? title1TextStyle([TextStyle? baseStyle]) =>
-      fontStyle(title1Font, baseStyle);
+      fontStyle(font1, baseStyle);
 
-  /// Returns a [TextStyle] with [title2Font] applied to [baseStyle], or
-  /// [baseStyle] if [title2Font] is null or unavailable.
+  /// Returns a [TextStyle] with [font2] applied to [baseStyle], or
+  /// [baseStyle] if [font2] is null or unavailable.
   TextStyle? title2TextStyle([TextStyle? baseStyle]) =>
-      fontStyle(title2Font, baseStyle);
+      fontStyle(font2, baseStyle);
 
   Future<void> _preloadFonts(List<ScriptureSet> loadedSets) async {
     final fontNames = <String>{};
     for (final set in loadedSets) {
-      if (set.title1Font != null) fontNames.add(set.title1Font!);
-      if (set.title2Font != null) fontNames.add(set.title2Font!);
+      if (set.font1 != null) fontNames.add(set.font1!);
+      if (set.font2 != null) fontNames.add(set.font2!);
     }
     if (fontNames.isEmpty) return;
 

@@ -39,6 +39,7 @@ class UsfmComposer {
   /// adjustments (such as [rtlFontSizeDelta]).
   static List<InlineSpan> compose(
     Content content, {
+    required TextDirection direction,
     required TextStyle baseStyle,
     Color? accentColor,
     Color? wjColor,
@@ -48,7 +49,7 @@ class UsfmComposer {
   }) {
     return composeFromText(
       content.text,
-      textDirection: content.textDirection,
+      textDirection: direction,
       baseStyle: baseStyle,
       accentColor: accentColor,
       wjColor: wjColor,

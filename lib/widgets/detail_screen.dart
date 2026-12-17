@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../utils/usfm_composer.dart';
 
 import '../models/content_cards.dart';
+import '../models/scripture_sets.dart';
 import 'audio_play_button.dart';
 import 'app_bar_menu.dart';
 import 'app_bar.dart';
@@ -32,33 +34,14 @@ class DetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final setProvider = Provider.of<ScriptureSet>(context, listen: false);
+    ScriptureSet set = setProvider.currentSet!;
+
     List<Content> contents = cardInfo.cardContent
         .where((e) => e.id == cardInfo.id)
         .toList();
 
     List<Widget> bodyWidgets = [];
-
-    void testAndAdd(
-      String? text,
-      Content content,
-      CardInfo cardInfo, {
-      TextStyle? textStyle,
-      bool? centered,
-    }) {
-      textStyle = textStyle ?? Theme.of(context).textTheme.bodyMedium;
-      if (text != null) {
-        bodyWidgets.add(
-          Text(
-            text,
-            style: content.textDirection == .rtl
-                ? GoogleFonts.harmattan(textStyle: textStyle)
-                : textStyle,
-            textDirection: content.textDirection,
-            textAlign: TextAlign.center,
-          ),
-        );
-      }
-    }
 
     final theme = Theme.of(context);
     final bodyBaseStyle =
@@ -72,6 +55,32 @@ class DetailScreen extends StatelessWidget {
     final rtlSize = bodyBaseStyle.fontSize! * 1.5;
 
     for (Content content in contents) {
+      final TextDirection direction = content.formattingId == '1'
+          ? set.direction1
+          : set.direction2!;
+
+      void testAndAdd(
+        String? text,
+        Content content,
+        CardInfo cardInfo, {
+        TextStyle? textStyle,
+        bool? centered,
+      }) {
+        textStyle = textStyle ?? Theme.of(context).textTheme.bodyMedium;
+        if (text != null) {
+          bodyWidgets.add(
+            Text(
+              text,
+              style: direction == .rtl
+                  ? GoogleFonts.harmattan(textStyle: textStyle)
+                  : textStyle,
+              textDirection: direction,
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
+      }
+
       testAndAdd(
         content.title,
         content,
@@ -114,14 +123,15 @@ class DetailScreen extends StatelessWidget {
             style: bodyBaseStyle,
             children: UsfmComposer.compose(
               content,
-              baseStyle: content.textDirection == TextDirection.ltr
+              direction: direction,
+              baseStyle: direction == .ltr
                   ? bodyBaseStyle
                   : GoogleFonts.harmattan(
                       textStyle: bodyBaseStyle.copyWith(fontSize: rtlSize),
                     ),
             ),
           ),
-          textDirection: content.textDirection,
+          textDirection: direction,
         ),
       );
       testAndAdd(content.reference, content, cardInfo);
@@ -183,13 +193,13 @@ class DetailScreen extends StatelessWidget {
                           cardInfo.title1,
                           style: title1Style.copyWith(
                             fontSize:
-                                cardInfo.title1Direction == TextDirection.ltr
+                            set.direction1==.ltr
                                 ? titleBaseTextSize
                                 : titleBaseTextSize * 1.67,
                             // color: Colors.white,
                             fontWeight: .bold,
                           ),
-                          textDirection: cardInfo.title1Direction,
+                          textDirection: set.direction1,
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: .ellipsis,
@@ -199,13 +209,13 @@ class DetailScreen extends StatelessWidget {
                           cardInfo.title1,
                           style: title1Style.copyWith(
                             fontSize:
-                                cardInfo.title1Direction == TextDirection.ltr
+                                set.direction1 == .ltr
                                 ? titleBaseTextSize
                                 : titleBaseTextSize * 1.67,
                             // color: Colors.white,
                             fontWeight: .bold,
                           ),
-                          textDirection: cardInfo.title1Direction,
+                          textDirection: set.direction1,
                           textAlign: TextAlign.center,
                         ),
 
@@ -249,13 +259,13 @@ class DetailScreen extends StatelessWidget {
                   Text(
                     cardInfo.title2,
                     style: title2Style.copyWith(
-                      fontSize: cardInfo.title2Direction == TextDirection.ltr
+                      fontSize: set.direction2 == TextDirection.ltr
                           ? titleBaseTextSize
                           : titleBaseTextSize * 1.67,
                       // color: Colors.white,
                       fontWeight: .bold,
                     ),
-                    textDirection: cardInfo.title2Direction,
+                    textDirection: set.direction2,
                     textAlign: TextAlign.center,
                   ),
                   Divider(),

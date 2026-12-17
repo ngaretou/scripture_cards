@@ -1,20 +1,4 @@
-import 'package:material_ui/material_ui.dart';
 
-TextDirection _parseTextDirection(
-  dynamic value, {
-  TextDirection fallback = TextDirection.ltr,
-}) {
-  if (value is TextDirection) return value;
-  if (value is String) {
-    switch (value.trim().toLowerCase()) {
-      case 'rtl':
-        return TextDirection.rtl;
-      case 'ltr':
-        return TextDirection.ltr;
-    }
-  }
-  return fallback;
-}
 
 String? _nullIfEmpty(dynamic value) {
   if (value == null) return null;
@@ -31,7 +15,7 @@ class Content {
   final String? subtitle4;
   final String text;
   final String? reference;
-  final TextDirection textDirection;
+  final String? formattingId;
 
   Content({
     required this.id,
@@ -42,8 +26,7 @@ class Content {
     this.subtitle4,
     required this.text,
     this.reference,
-
-    this.textDirection = TextDirection.ltr,
+    this.formattingId,
   });
 
   factory Content.fromJson(Map<String, dynamic> json) {
@@ -57,7 +40,7 @@ class Content {
       text: (json['text'] ?? '').toString(),
       reference: _nullIfEmpty(json['reference']),
 
-      textDirection: _parseTextDirection(json['textDirection']),
+      formattingId: _nullIfEmpty(json['formattingId']),
     );
   }
 
@@ -71,8 +54,7 @@ class Content {
       'subtitle4': subtitle4,
       'text': text,
       'reference': reference,
-
-      'textDirection': textDirection == TextDirection.rtl ? 'RTL' : 'LTR',
+      'formattingId': formattingId,
     };
   }
 
@@ -86,8 +68,6 @@ class CardInfo {
   final String id;
   final String title1;
   final String title2;
-  final TextDirection title1Direction;
-  final TextDirection title2Direction;
   final String? img;
   final String? audio;
   final List<Content> cardContent;
@@ -96,8 +76,6 @@ class CardInfo {
     required this.id,
     required this.title1,
     required this.title2,
-    required this.title1Direction,
-    required this.title2Direction,
     this.img,
     this.audio,
     required this.cardContent,
@@ -108,8 +86,6 @@ class CardInfo {
       id: (json['id'] ?? '').toString(),
       title1: (json['title1'] ?? json['title'] ?? '').toString(),
       title2: (json['title2'] ?? '').toString(),
-      title1Direction: _parseTextDirection(json['title1Direction']),
-      title2Direction: _parseTextDirection(json['title2Direction']),
       img: _nullIfEmpty(json['img']),
       audio: _nullIfEmpty(json['audio']),
       cardContent:
@@ -129,8 +105,6 @@ class CardInfo {
       'id': id,
       'title1': title1,
       'title2': title2,
-      'title1Direction': title1Direction == TextDirection.rtl ? 'RTL' : 'LTR',
-      'title2Direction': title2Direction == TextDirection.rtl ? 'RTL' : 'LTR',
       'img': img,
       'audio': audio,
       'cards': cardContent.map((e) => e.toJson()).toList(),
