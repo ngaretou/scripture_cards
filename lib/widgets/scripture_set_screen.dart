@@ -30,7 +30,7 @@ class ScriptureSetScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
     setProvider.setCurrentSet(set);
-    
+
     return SetScaffold(
       sliver: false,
       child: LayoutBuilder(

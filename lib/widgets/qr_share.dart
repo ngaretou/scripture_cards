@@ -224,7 +224,7 @@ class _ShareAppPanelState extends State<ShareAppPanel> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              if (size.height > 700)
+              if (size.height > 700 && widget.appIcon != null)
                 SizedBox(
                   height: 60,
                   width: 60,

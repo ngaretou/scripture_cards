@@ -88,6 +88,7 @@ class DetailScreen extends StatelessWidget {
         textStyle: Theme.of(context).textTheme.headlineLarge,
         centered: true,
       );
+
       testAndAdd(
         content.subtitle1,
         content,
@@ -116,36 +117,34 @@ class DetailScreen extends StatelessWidget {
         textStyle: Theme.of(context).textTheme.labelLarge,
         centered: true,
       );
-      bodyWidgets.add(Divider(indent: 100, endIndent: 100));
+      bodyWidgets.add(SizedBox(height: 12));
       bodyWidgets.add(
-        Text.rich(
-          TextSpan(
-            style: bodyBaseStyle,
-            children: UsfmComposer.compose(
-              content,
-              direction: direction,
-              baseStyle: direction == .ltr
-                  ? bodyBaseStyle
-                  : GoogleFonts.harmattan(
-                      textStyle: bodyBaseStyle.copyWith(fontSize: rtlSize),
-                    ),
+        Card(
+          // color: Colors.red,
+          surfaceTintColor: Theme.of(context).colorScheme.primary,
+          child: Padding(
+            padding: const EdgeInsets.all(18.0),
+            child: Text.rich(
+              TextSpan(
+                style: bodyBaseStyle,
+                children: UsfmComposer.compose(
+                  content,
+                  direction: direction,
+                  baseStyle: direction == .ltr
+                      ? bodyBaseStyle
+                      : GoogleFonts.harmattan(
+                          textStyle: bodyBaseStyle.copyWith(fontSize: rtlSize),
+                        ),
+                ),
+              ),
+              textDirection: direction,
             ),
           ),
-          textDirection: direction,
         ),
       );
       testAndAdd(content.reference, content, cardInfo);
-      bodyWidgets.add(const SizedBox(height: 24));
-      bodyWidgets.add(
-        Divider(
-          thickness: 2,
-          indent: 40,
-          endIndent: 40,
-          color: Theme.brightnessOf(context) == Brightness.light
-              ? Colors.black45
-              : Colors.white54,
-        ),
-      );
+      bodyWidgets.add(const SizedBox(height: 12));
+
       bodyWidgets.add(const SizedBox(height: 24));
     }
     bodyWidgets.add(SizedBox(height: 60));
@@ -187,13 +186,14 @@ class DetailScreen extends StatelessWidget {
                       ? .only(left: 56, right: 56, bottom: 12)
                       : .only(left: 12, right: 12, bottom: 12),
                   centerTitle: true,
+                  // these are the two different formats that appear when the
+                  // scroll is at full extent and then scrolled up into the app bar
                   title: isCollapsed
                       ? Text(
                           key: ValueKey('collapsed'),
                           cardInfo.title1,
                           style: title1Style.copyWith(
-                            fontSize:
-                            set.direction1==.ltr
+                            fontSize: set.direction1 == .ltr
                                 ? titleBaseTextSize
                                 : titleBaseTextSize * 1.67,
                             // color: Colors.white,
@@ -208,8 +208,7 @@ class DetailScreen extends StatelessWidget {
                           key: ValueKey('full title'),
                           cardInfo.title1,
                           style: title1Style.copyWith(
-                            fontSize:
-                                set.direction1 == .ltr
+                            fontSize: set.direction1 == .ltr
                                 ? titleBaseTextSize
                                 : titleBaseTextSize * 1.67,
                             // color: Colors.white,
@@ -268,9 +267,26 @@ class DetailScreen extends StatelessWidget {
                     textDirection: set.direction2,
                     textAlign: TextAlign.center,
                   ),
-                  Divider(),
+                  Divider(
+                    color: Theme.of(context).colorScheme.primary,
+                    indent: 24,
+                    endIndent: 24,
+                  ),
                   ...bodyWidgets,
                 ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Container(
+              height: 20,
+              width: double.infinity,
+
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
               ),
             ),
           ),

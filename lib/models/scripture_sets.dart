@@ -45,6 +45,7 @@ class ScriptureSet extends ChangeNotifier {
   final String? introTitle2;
   final String? introText1;
   final String? introText2;
+  final String? introAudio;
   final String? img;
   final List<CardInfo> cards;
 
@@ -66,6 +67,7 @@ class ScriptureSet extends ChangeNotifier {
     this.introTitle2,
     this.introText1,
     this.introText2,
+    this.introAudio,
     this.img,
     this.cards = const [],
   });
@@ -82,13 +84,13 @@ class ScriptureSet extends ChangeNotifier {
       font1: _nullIfEmptyTrimmed(json['font1']),
       font2: _nullIfEmptyTrimmed(json['font2']),
       direction1:
-          _parseNullableTextDirection(json['direction1']) ??
-          TextDirection.ltr,
+          _parseNullableTextDirection(json['direction1']) ?? TextDirection.ltr,
       direction2: _parseNullableTextDirection(json['direction2']),
       introTitle1: _nullIfEmpty(json['introTitle1']),
       introTitle2: _nullIfEmpty(json['introTitle2']),
       introText1: _nullIfEmpty(json['introText1']),
       introText2: _nullIfEmpty(json['introText2']),
+      introAudio: _nullIfEmpty(json['introAudio']),
       img: _nullIfEmpty(json['img']),
       cards: cards.isNotEmpty
           ? cards
@@ -119,6 +121,7 @@ class ScriptureSet extends ChangeNotifier {
       'introTitle2': introTitle2,
       'introText1': introText1,
       'introText2': introText2,
+      'introAudio': introAudio,
       'img': img,
       'cards': cards.map((e) => e.toJson()).toList(),
     };

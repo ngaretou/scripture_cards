@@ -46,7 +46,7 @@ class AudioManager extends ChangeNotifier {
   double get playerSpeed => _player.speed;
 
   Future<void> init() async {
-    final speed = userPrefsBox.get('speed') ?? 0.8;
+    final speed = userPrefsBox.get('speed') ?? 1;
     _player.setSpeed(speed);
   }
 
@@ -61,7 +61,7 @@ class AudioManager extends ChangeNotifier {
   }
 
   Future<void> resetSpeed() async {
-    await _player.setSpeed(0.8);
+    await _player.setSpeed(1);
     userPrefsBox.put('speed', _player.speed);
   }
 
@@ -250,6 +250,12 @@ class AudioManager extends ChangeNotifier {
     } catch (_) {
       // Ignore errors during stop.
     }
+  }
+
+  /// Only pause if the sheet's audio is the one currently playing
+  Future<void> pauseIfCurrent(String mediaId) async {
+    if (!isCurrent(mediaId) || !_isPlaying) return;
+    await _player.pause();
   }
 
   @override
