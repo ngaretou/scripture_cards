@@ -46,22 +46,22 @@ class AudioManager extends ChangeNotifier {
   double get playerSpeed => _player.speed;
 
   Future<void> init() async {
-    final speed = userPrefsBox.get('speed') ?? 1;
+    final speed = userPrefsBox.get('speed')?.toDouble() ?? 1.0;
     _player.setSpeed(speed);
   }
 
   Future<void> increaseSpeed() async {
-    await _player.setSpeed((_player.speed + 0.1).clamp(0.6, 2));
+    await _player.setSpeed((_player.speed + 0.1).clamp(0.6, 2.0));
     userPrefsBox.put('speed', _player.speed);
   }
 
   Future<void> decreaseSpeed() async {
-    await _player.setSpeed((_player.speed - 0.1).clamp(0.6, 2));
+    await _player.setSpeed((_player.speed - 0.1).clamp(0.6, 2.0));
     userPrefsBox.put('speed', _player.speed);
   }
 
   Future<void> resetSpeed() async {
-    await _player.setSpeed(1);
+    await _player.setSpeed(1.0);
     userPrefsBox.put('speed', _player.speed);
   }
 

@@ -20,6 +20,13 @@
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug"
+    },
+    {
+      "name": "scripture_cards (debug WASM)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "args": ["--wasm"]
     }
   ]
 }

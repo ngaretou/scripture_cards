@@ -42,16 +42,25 @@ void main() async {
   } else {
     await Hive.initFlutter((await getApplicationSupportDirectory()).path);
   }
-  userPrefsBox = await Hive.openBox('userPrefs');
+  try {
+    userPrefsBox = await Hive.openBox('userPrefs');
+  } catch (e) {
+    debugPrint('error opening userPrefs');
+  }
 
   final themeManager = ThemeManager();
-  await themeManager.init();
-
   final appSettings = AppSettings();
-  await appSettings.init();
-
   final audioManager = AudioManager();
-  await audioManager.init();
+
+  try {
+    await themeManager.init();
+    await appSettings.init();
+    await audioManager.init();
+  } catch (e) {
+    debugPrint(
+      'error initializing themeManager or appSettings or audioManager',
+    );
+  }
 
   runApp(
     MultiProvider(

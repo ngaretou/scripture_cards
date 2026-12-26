@@ -86,6 +86,7 @@ class AudioPlayButton extends StatelessWidget {
                       width: 64,
                       height: 64,
                       child: CircularProgressIndicator(
+                        
                         value: progressValue,
                         strokeWidth: 3.5,
                       ),

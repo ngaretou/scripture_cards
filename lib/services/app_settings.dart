@@ -6,7 +6,7 @@ class AppSettings extends ChangeNotifier {
   double textScale = 1.0;
 
   Future<void> init() async {
-    final value = userPrefsBox.get('textScale') ?? 1.0;
+    final value = userPrefsBox.get('textScale')?.toDouble() ?? 1.0;
     textScale = value;
   }
 
