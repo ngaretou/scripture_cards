@@ -126,4 +126,93 @@ void main() {
     expect(set2.title1TextStyle(), isNull);
     expect(ScriptureSet.fontStyle('NonExistentFontXYZ'), isNull);
   });
+
+  test('parseRequestedSetKey extracts set key from query and fragment URLs', () {
+    expect(
+      ScriptureSet.parseRequestedSetKey(Uri.parse('https://example.com/?=waxi')),
+      'waxi',
+    );
+    expect(
+      ScriptureSet.parseRequestedSetKey(
+        Uri.parse('https://example.com/kart/?=waxi'),
+      ),
+      'waxi',
+    );
+    expect(
+      ScriptureSet.parseRequestedSetKey(
+        Uri.parse('https://example.com/?set=waxi'),
+      ),
+      'waxi',
+    );
+    expect(
+      ScriptureSet.parseRequestedSetKey(Uri.parse('https://example.com/?waxi')),
+      'waxi',
+    );
+    expect(
+      ScriptureSet.parseRequestedSetKey(
+        Uri.parse('https://example.com/#/?=waxi'),
+      ),
+      'waxi',
+    );
+    expect(
+      ScriptureSet.parseRequestedSetKey(Uri.parse('https://example.com/')),
+      isNull,
+    );
+    expect(
+      ScriptureSet.parseRequestedSetKey(Uri.parse('https://example.com/?=')),
+      isNull,
+    );
+  });
+
+  test('findSetByKey matches assetFolder or id case-insensitively', () {
+    final container = ScriptureSet();
+    container.sets = [
+      ScriptureSet(id: '1', assetFolder: 'waxi', title1: 'Waxi'),
+      ScriptureSet(id: '2', assetFolder: 'other', title1: 'Other'),
+    ];
+
+    expect(container.findSetByKey('waxi')?.id, '1');
+    expect(container.findSetByKey('WAXI')?.id, '1');
+    expect(container.findSetByKey('2')?.assetFolder, 'other');
+    expect(container.findSetByKey('missing'), isNull);
+    expect(container.findSetByKey(null), isNull);
+  });
+
+  test('initialiseScriptureSets strips query from baseUri for imageUrlFor', () async {
+    const setsCsv =
+        'id,assetFolder,title1,title2,font1,font2,direction1,direction2,img\n'
+        '1,waxi,Waxi,,, ,LTR,RTL,\n';
+    const cardsCsv =
+        'id,title1,title2,direction1,direction2,img,audio\n'
+        '1,Card 1,,LTR,,01.jpg,01.mp3\n';
+    const contentCsv = 'id,text,direction,subtitle1,subtitle2,subtitle3\n';
+
+    final mockClient = MockClient((request) async {
+      final path = request.url.toString();
+      if (path == 'https://example.com/kart/c/sets.csv') {
+        return http.Response.bytes(utf8.encode(setsCsv), 200);
+      } else if (path == 'https://example.com/kart/c/waxi/cards.csv') {
+        return http.Response.bytes(utf8.encode(cardsCsv), 200);
+      } else if (path == 'https://example.com/kart/c/waxi/content.csv') {
+        return http.Response.bytes(utf8.encode(contentCsv), 200);
+      }
+      return http.Response('Not found: $path', 404);
+    });
+
+    final scriptureSets = ScriptureSet();
+    await scriptureSets.initialiseScriptureSets(
+      client: mockClient,
+      baseUri: Uri.parse('https://example.com/kart/?=waxi'),
+    );
+
+    final set = scriptureSets.sets.first;
+    expect(
+      set.imageUrlFor(scriptureSets.base, set.cards.first),
+      'https://example.com/kart/c/waxi/01.jpg',
+    );
+    expect(
+      set.audioUrlFor(scriptureSets.base, set.cards.first),
+      'https://example.com/kart/c/waxi/01.mp3',
+    );
+  });
 }

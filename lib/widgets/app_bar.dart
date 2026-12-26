@@ -6,6 +6,7 @@ class SetScaffold extends StatelessWidget {
   final Widget child;
   final Widget? floatingActionButton;
   final List<Widget>? actions;
+  final Widget? leading;
   final bool sliver;
 
   const SetScaffold({
@@ -13,6 +14,7 @@ class SetScaffold extends StatelessWidget {
     required this.child,
     this.floatingActionButton,
     this.actions,
+    this.leading,
     super.key,
   });
 
@@ -42,11 +44,15 @@ class SetScaffold extends StatelessWidget {
             extendBodyBehindAppBar: true,
             // floatingActionButton: floatingActionButton,
             appBar: AppBar(
+              leading: leading,
               automaticallyImplyLeading: true,
               shadowColor: Colors.transparent,
               backgroundColor: Colors.transparent,
               surfaceTintColor: Colors.transparent,
-              actions: [AppBarMenu()],
+              actions: [
+                ...?actions,
+                AppBarMenu(),
+              ],
             ),
             body: child,
           ),

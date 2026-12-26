@@ -75,7 +75,7 @@ class AudioPlayButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 FloatingActionButton(
-                  elevation: 0,
+                  // elevation: 0,
                   onPressed: onPressed,
                   shape: const CircleBorder(),
                   child: Icon(icon),
@@ -86,7 +86,6 @@ class AudioPlayButton extends StatelessWidget {
                       width: 64,
                       height: 64,
                       child: CircularProgressIndicator(
-                        
                         value: progressValue,
                         strokeWidth: 3.5,
                       ),

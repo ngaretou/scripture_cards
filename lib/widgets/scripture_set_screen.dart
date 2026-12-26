@@ -2,7 +2,6 @@ import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scripture_cards/widgets/detail_screen.dart';
 
-import '../models/content_cards.dart';
 import '../models/scripture_sets.dart';
 import '../services/audio_manager.dart';
 import 'app_bar.dart';
@@ -11,20 +10,13 @@ import 'content_card.dart';
 
 class ScriptureSetScreen extends StatelessWidget {
   final ScriptureSet set;
+  final VoidCallback? onHomePressed;
 
-  const ScriptureSetScreen({super.key, required this.set});
-
-  String? _imageUrlFor(Uri base, CardInfo card) {
-    if (card.img == null) return null;
-    return '${base}c/${set.assetFolder}/${card.img}';
-  }
-
-  String? _audioUrlFor(Uri base, CardInfo card) {
-    if (card.audio == null || card.audio!.isEmpty) return null;
-    return base.resolve('c/${set.assetFolder}/${card.audio}').toString();
-  }
-
-  String _mediaIdFor(CardInfo card) => '${set.id}:${card.id}';
+  const ScriptureSetScreen({
+    super.key,
+    required this.set,
+    this.onHomePressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +25,13 @@ class ScriptureSetScreen extends StatelessWidget {
 
     return SetScaffold(
       sliver: false,
+      leading: onHomePressed != null
+          ? IconButton(
+              icon: const Icon(Icons.home),
+              tooltip: 'Home',
+              onPressed: onHomePressed,
+            )
+          : null,
       child: LayoutBuilder(
         builder: (context, constraints) {
           // In flexWeights [1, 3, 3, 1], flex: 1 cards are 1/8 of height
@@ -46,7 +45,7 @@ class ScriptureSetScreen extends StatelessWidget {
             itemSnapping: true,
             onTap: (index) {
               final card = set.cards[index];
-              final mediaId = _mediaIdFor(card);
+              final mediaId = set.mediaIdFor(card);
               Provider.of<AudioManager>(
                 context,
                 listen: false,
@@ -58,8 +57,8 @@ class ScriptureSetScreen extends StatelessWidget {
                     cardInfo: card,
                     title1Style: set.title1TextStyle() ?? const TextStyle(),
                     title2Style: set.title2TextStyle() ?? const TextStyle(),
-                    imageUrl: _imageUrlFor(setProvider.base, card),
-                    audioUrl: _audioUrlFor(setProvider.base, card),
+                    imageUrl: set.imageUrlFor(setProvider.base, card),
+                    audioUrl: set.audioUrlFor(setProvider.base, card),
                     mediaId: mediaId,
                     album: set.title1,
                   ),
@@ -71,9 +70,9 @@ class ScriptureSetScreen extends StatelessWidget {
                 cardInfo: card,
                 title1Style: set.title1TextStyle() ?? const TextStyle(),
                 title2Style: set.title2TextStyle() ?? const TextStyle(),
-                imageUrl: _imageUrlFor(setProvider.base, card),
-                audioUrl: _audioUrlFor(setProvider.base, card),
-                mediaId: _mediaIdFor(card),
+                imageUrl: set.imageUrlFor(setProvider.base, card),
+                audioUrl: set.audioUrlFor(setProvider.base, card),
+                mediaId: set.mediaIdFor(card),
                 album: set.title1,
                 minHeightForText: minHeightForText,
               );

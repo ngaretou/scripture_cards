@@ -143,7 +143,7 @@ class ScriptureSet extends ChangeNotifier {
   }) async {
     final ownsClient = client == null;
     final httpClient = client ?? http.Client();
-    base = baseUri ?? Uri.base;
+    base = (baseUri ?? Uri.base).resolve('.');
 
     isLoading = true;
     error = null;
@@ -240,6 +240,79 @@ class ScriptureSet extends ChangeNotifier {
   /// [baseStyle] if [font2] is null or unavailable.
   TextStyle? title2TextStyle([TextStyle? baseStyle]) =>
       fontStyle(font2, baseStyle);
+
+  /// Extracts a requested set key from [uri] query parameters.
+  ///
+  /// Supports `...?=waxi` (empty key), `...?set=waxi`, or a single bare
+  /// parameter like `...?waxi`, as well as query parameters inside a hash
+  /// fragment (e.g. `.../#/?=waxi`).
+  static String? parseRequestedSetKey(Uri uri) {
+    String? fromQueryString(String query) {
+      if (query.isEmpty) return null;
+      final parts = query.split('&').where((p) => p.isNotEmpty).toList();
+      for (final part in parts) {
+        final eqIndex = part.indexOf('=');
+        if (eqIndex >= 0) {
+          final key = Uri.decodeQueryComponent(part.substring(0, eqIndex)).trim();
+          final value =
+              Uri.decodeQueryComponent(part.substring(eqIndex + 1)).trim();
+          if ((key.isEmpty || key == 'set') && value.isNotEmpty) {
+            return value;
+          }
+        } else if (parts.length == 1) {
+          final key = Uri.decodeQueryComponent(part).trim();
+          if (key.isNotEmpty) return key;
+        }
+      }
+      return null;
+    }
+
+    final fromQuery = fromQueryString(uri.query);
+    if (fromQuery != null) return fromQuery;
+
+    final qIndex = uri.fragment.indexOf('?');
+    if (qIndex >= 0) {
+      return fromQueryString(uri.fragment.substring(qIndex + 1));
+    }
+    return null;
+  }
+
+  /// Finds a loaded [ScriptureSet] matching [key] by `assetFolder` (primary)
+  /// or `id` (fallback), case-insensitively.
+  ScriptureSet? findSetByKey(String? key) {
+    if (key == null) return null;
+    final normalized = key.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+
+    for (final s in sets) {
+      if (s.assetFolder.trim().toLowerCase() == normalized) {
+        return s;
+      }
+    }
+    for (final s in sets) {
+      if (s.id.trim().toLowerCase() == normalized) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  /// Returns the resolved image URL for [card] relative to [base], or null if
+  /// the card has no image.
+  String? imageUrlFor(Uri base, CardInfo card) {
+    if (card.img == null) return null;
+    return base.resolve('c/$assetFolder/${card.img}').toString();
+  }
+
+  /// Returns the resolved audio URL for [card] relative to [base], or null if
+  /// the card has no audio.
+  String? audioUrlFor(Uri base, CardInfo card) {
+    if (card.audio == null || card.audio!.isEmpty) return null;
+    return base.resolve('c/$assetFolder/${card.audio}').toString();
+  }
+
+  /// Returns the unique media identifier for [card] within this set.
+  String mediaIdFor(CardInfo card) => '$id:${card.id}';
 
   Future<void> _preloadFonts(List<ScriptureSet> loadedSets) async {
     final fontNames = <String>{};

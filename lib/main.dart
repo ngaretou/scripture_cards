@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -112,30 +113,48 @@ class MyApp extends StatelessWidget {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final Uri? initialUri;
+  final Uri? baseUri;
+  final http.Client? httpClient;
+
+  const HomeScreen({
+    super.key,
+    this.initialUri,
+    this.baseUri,
+    this.httpClient,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Future _dataInit;
+  late Future<void> _dataInit;
+  ScriptureSet? _selectedSet;
 
   @override
   void initState() {
-    if (kIsWeb) {
-      _dataInit = Provider.of<ScriptureSet>(
-        context,
-        listen: false,
-      ).initialiseScriptureSets();
-    } else {
-      _dataInit = Provider.of<ScriptureSet>(context, listen: false)
-          .initialiseScriptureSets(
-            baseUri: Uri.parse('https://kaddugyalla.com/kart/'),
-          );
-    }
-
+    _dataInit = _initData();
     super.initState();
+  }
+
+  Future<void> _initData() async {
+    final setProvider = Provider.of<ScriptureSet>(context, listen: false);
+    await setProvider.initialiseScriptureSets(
+      client: widget.httpClient,
+      baseUri: widget.baseUri ??
+          (kIsWeb ? null : Uri.parse('https://kaddugyalla.com/kart/')),
+    );
+
+    final sets = setProvider.sets;
+    if (sets.length == 1) {
+      _selectedSet = sets.first;
+    } else if (sets.length > 1) {
+      final requestedKey = ScriptureSet.parseRequestedSetKey(
+        widget.initialUri ?? Uri.base,
+      );
+      _selectedSet = setProvider.findSetByKey(requestedKey);
+    }
   }
 
   @override
@@ -155,9 +174,14 @@ class _HomeScreenState extends State<HomeScreen> {
             if (sets.isEmpty) {
               return const Center(child: Text('No scripture sets found.'));
             }
-            // If there's only one set, just show it.
-            if (sets.length == 1) {
-              return ScriptureSetScreen(set: sets[0]);
+            // If there's only one set or a specific set was requested, show it.
+            if (_selectedSet != null) {
+              return ScriptureSetScreen(
+                set: _selectedSet!,
+                onHomePressed: sets.length > 1
+                    ? () => setState(() => _selectedSet = null)
+                    : null,
+              );
             }
 
             return CarouselView.weighted(
@@ -169,7 +193,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ScriptureSetScreen(set: set),
+                    builder: (_) => ScriptureSetScreen(
+                      set: set,
+                      onHomePressed: sets.length > 1
+                          ? () => Navigator.of(context).pop()
+                          : null,
+                    ),
                   ),
                 );
               },
