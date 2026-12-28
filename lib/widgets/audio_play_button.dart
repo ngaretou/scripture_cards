@@ -75,7 +75,7 @@ class AudioPlayButton extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 FloatingActionButton(
-                  // elevation: 0,
+                  elevation: 3,
                   onPressed: onPressed,
                   shape: const CircleBorder(),
                   child: Icon(icon),

@@ -129,7 +129,7 @@ class ScriptureSet extends ChangeNotifier {
 
   ScriptureSet? currentSet;
 
-  void setCurrentSet(ScriptureSet set) {
+  void setCurrentSet(ScriptureSet? set) {
     currentSet = set;
   }
 
@@ -253,9 +253,10 @@ class ScriptureSet extends ChangeNotifier {
       for (final part in parts) {
         final eqIndex = part.indexOf('=');
         if (eqIndex >= 0) {
-          final key = Uri.decodeQueryComponent(part.substring(0, eqIndex)).trim();
-          final value =
-              Uri.decodeQueryComponent(part.substring(eqIndex + 1)).trim();
+          final key = Uri.decodeQueryComponent(part.substring(0, eqIndex))
+              .trim();
+          final value = Uri.decodeQueryComponent(part.substring(eqIndex + 1))
+              .trim();
           if ((key.isEmpty || key == 'set') && value.isNotEmpty) {
             return value;
           }

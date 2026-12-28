@@ -1,11 +1,12 @@
 import 'dart:ui';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../utils/usfm_composer.dart';
-
+import '../main.dart';
 import '../models/content_cards.dart';
 import '../models/scripture_sets.dart';
 import '../services/audio_manager.dart';
@@ -193,6 +194,7 @@ class _DetailFloatingToolbar extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
+
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.14),
@@ -204,7 +206,7 @@ class _DetailFloatingToolbar extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+              filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
               child: Container(
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -215,7 +217,8 @@ class _DetailFloatingToolbar extends StatelessWidget {
                   color: colorScheme.surfaceContainer.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                    // color: colorScheme.outlineVariant.withValues(alpha: 0.7),
+                    color: colorScheme.outlineVariant,
                   ),
                 ),
                 child: Row(
@@ -235,7 +238,7 @@ class _DetailFloatingToolbar extends StatelessWidget {
                     IconButton(
                       onPressed: canGoNext ? onNext : null,
                       icon: const Icon(Icons.chevron_right),
-                      // tooltip: 'Next card',
+
                       constraints: const BoxConstraints(
                         minWidth: 48,
                         // minHeight: 44,
@@ -290,7 +293,7 @@ class _DetailCardView extends StatelessWidget {
     for (Content content in contents) {
       final TextDirection direction = content.formattingId == '1'
           ? set.direction1
-          : set.direction2!;
+          : set.direction2 ?? TextDirection.ltr;
 
       void testAndAdd(
         String? text,
@@ -380,7 +383,7 @@ class _DetailCardView extends StatelessWidget {
 
       bodyWidgets.add(const SizedBox(height: 24));
     }
-    bodyWidgets.add(const SizedBox(height: 96));
+    bodyWidgets.add(const SizedBox(height: 20));
 
     final double titleBaseTextSize = 18;
     return CustomScrollView(
@@ -445,7 +448,21 @@ class _DetailCardView extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       if (imageUrl != null)
-                        Image.network(imageUrl!, fit: BoxFit.cover),
+                        Image.network(
+                          imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.network(
+                              'https://picsum.photos/id/${Random(int.parse(cardInfo.id)).nextInt(1000)}/400/600',
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: randomColor(cardInfo.id),
+                                );
+                              },
+                            );
+                          },
+                        ),
                       if (imageUrl == null) Container(color: Colors.amber),
 
                       Container(
@@ -456,7 +473,7 @@ class _DetailCardView extends StatelessWidget {
                             colors:
                                 Theme.brightnessOf(context) == Brightness.dark
                                 ? [Colors.black54, Colors.black12]
-                                : [Colors.white54, Colors.white12],
+                                : [Colors.white70, Colors.black12],
                           ),
                         ),
                       ),
@@ -500,12 +517,12 @@ class _DetailCardView extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: Container(
-            height: 20,
+            height: 10,
             width: double.infinity,
 
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+              // borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)              ),
             ),
           ),
         ),

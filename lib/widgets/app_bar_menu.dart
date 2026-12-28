@@ -128,7 +128,7 @@ class AppBarMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final audioManager = Provider.of<AudioManager>(context, listen: false);
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
-    ScriptureSet set = setProvider.currentSet!;
+    ScriptureSet? set = setProvider.currentSet;
 
     Future<void> showSetInfoPopup(
       BuildContext context,
@@ -314,9 +314,9 @@ class AppBarMenu extends StatelessWidget {
       });
     }
 
-    bool hasIntro = set.introText1 != null && set.introText1 != '';
-    String oneLineTitle = set.title1.replaceAll('\u2028', '');
-    oneLineTitle = oneLineTitle.replaceAll('\u000B', '');
+    bool hasIntro = set?.introText1 != null && set?.introText1 != '';
+    String? oneLineTitle = set?.title1.replaceAll('\u2028', '');
+    oneLineTitle = oneLineTitle?.replaceAll('\u000B', '');
 
     // ignore: unused_element
     void printUnicode(String text) {
@@ -462,14 +462,14 @@ class AppBarMenu extends StatelessWidget {
         if (hasIntro)
           MenuItemButton(
             leadingIcon: const Icon(Icons.question_mark),
-            onPressed: () => showSetInfoPopup(context, set),
+            onPressed: () => showSetInfoPopup(context, set!),
             child: Column(
               mainAxisAlignment: .center,
               crossAxisAlignment: .start,
               children: [
                 Text('À propos de:'),
                 Text(
-                  oneLineTitle,
+                  oneLineTitle!,
                   style: TextStyle(fontStyle: FontStyle.italic),
                 ),
               ],

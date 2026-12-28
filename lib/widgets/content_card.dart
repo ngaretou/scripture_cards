@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:provider/provider.dart';
 
+import '../main.dart';
 import '../models/content_cards.dart';
 import 'audio_play_button.dart';
 import '../models/scripture_sets.dart';
@@ -34,7 +35,7 @@ class ContentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
     ScriptureSet set = setProvider.currentSet!;
-    
+    Brightness currentBrightness = Theme.of(context).brightness;
     return Hero(
       tag: cardInfo.id,
       child: Material(
@@ -48,7 +49,19 @@ class ContentCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   if (imageUrl != null)
-                    Image.network(imageUrl!, fit: BoxFit.cover),
+                    Image.network(
+                      imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.network(
+                          'https://picsum.photos/id/${Random(int.parse(cardInfo.id)).nextInt(1000)}/400/600',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(color: randomColor(cardInfo.id));
+                          },
+                        );
+                      },
+                    ),
                   if (imageUrl == null)
                     Image.network(
                       'https://picsum.photos/id/${Random(cardInfo.id.hashCode).nextInt(1000)}/400/600',
@@ -65,11 +78,13 @@ class ContentCard extends StatelessWidget {
                     ),
 
                   Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.bottomCenter,
-                        end: Alignment.center,
-                        colors: [Colors.black87, Colors.black38],
+                        end: Alignment.topCenter,
+                        colors: currentBrightness == Brightness.dark
+                            ? [Colors.black54, Colors.black26]
+                            : [Colors.black38, Colors.white70],
                       ),
                     ),
                   ),
@@ -88,16 +103,14 @@ class ContentCard extends StatelessWidget {
                           Text(
                             cardInfo.title1,
                             style: title1Style.copyWith(
-                              fontSize:
-                                  set.direction1 == TextDirection.ltr
+                              fontSize: set.direction1 == TextDirection.ltr
                                   ? 20
                                   : 30,
-                              color: Colors.white,
+                              // color: Colors.white,
                               fontWeight: .bold,
                             ),
                             textDirection: set.direction1,
-                            textAlign:
-                                set.direction1 == TextDirection.ltr
+                            textAlign: set.direction1 == TextDirection.ltr
                                 ? TextAlign.left
                                 : TextAlign.right,
                           ),
@@ -105,16 +118,14 @@ class ContentCard extends StatelessWidget {
                           Text(
                             cardInfo.title2,
                             style: title2Style.copyWith(
-                              fontSize:
-                                  set.direction2 == TextDirection.ltr
+                              fontSize: set.direction2 == TextDirection.ltr
                                   ? 20
                                   : 30,
-                              color: Colors.white,
+                              // color: Colors.white,
                               fontWeight: .bold,
                             ),
                             textDirection: set.direction2,
-                            textAlign:
-                                set.direction2 == TextDirection.rtl
+                            textAlign: set.direction2 == TextDirection.rtl
                                 ? TextAlign.right
                                 : TextAlign.left,
                           ),
@@ -151,7 +162,3 @@ class ContentCard extends StatelessWidget {
     );
   }
 }
-
-Color randomColor(String seed) =>
-    Color((Random(seed.hashCode).nextDouble() * 0xFFFFFF).toInt())
-        .withAlpha(255);

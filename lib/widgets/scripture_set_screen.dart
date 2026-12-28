@@ -12,11 +12,7 @@ class ScriptureSetScreen extends StatelessWidget {
   final ScriptureSet set;
   final VoidCallback? onHomePressed;
 
-  const ScriptureSetScreen({
-    super.key,
-    required this.set,
-    this.onHomePressed,
-  });
+  const ScriptureSetScreen({super.key, required this.set, this.onHomePressed});
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +22,7 @@ class ScriptureSetScreen extends StatelessWidget {
     return SetScaffold(
       sliver: false,
       leading: onHomePressed != null
-          ? IconButton(
-              icon: const Icon(Icons.home),
-              tooltip: 'Home',
-              onPressed: onHomePressed,
-            )
+          ? IconButton(icon: const Icon(Icons.home), onPressed: onHomePressed)
           : null,
       child: LayoutBuilder(
         builder: (context, constraints) {

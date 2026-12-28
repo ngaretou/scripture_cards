@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'models/scripture_sets.dart';
 import 'services/audio_manager.dart';
 import 'services/theme_manager.dart';
 import 'widgets/scripture_set_screen.dart';
+import 'widgets/app_bar.dart';
 
 late Box userPrefsBox;
 
@@ -117,12 +119,7 @@ class HomeScreen extends StatefulWidget {
   final Uri? baseUri;
   final http.Client? httpClient;
 
-  const HomeScreen({
-    super.key,
-    this.initialUri,
-    this.baseUri,
-    this.httpClient,
-  });
+  const HomeScreen({super.key, this.initialUri, this.baseUri, this.httpClient});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -142,7 +139,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final setProvider = Provider.of<ScriptureSet>(context, listen: false);
     await setProvider.initialiseScriptureSets(
       client: widget.httpClient,
-      baseUri: widget.baseUri ??
+      baseUri:
+          widget.baseUri ??
           (kIsWeb ? null : Uri.parse('https://kaddugyalla.com/kart/')),
     );
 
@@ -154,6 +152,9 @@ class _HomeScreenState extends State<HomeScreen> {
         widget.initialUri ?? Uri.base,
       );
       _selectedSet = setProvider.findSetByKey(requestedKey);
+      if (_selectedSet != null) {
+        setProvider.setCurrentSet(_selectedSet!);
+      }
     }
   }
 
@@ -184,27 +185,32 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }
 
-            return CarouselView.weighted(
-              scrollDirection: Axis.vertical,
-              flexWeights: sets.length == 1 ? const [1] : const [1, 3, 3, 1],
-              itemSnapping: true,
-              onTap: (index) {
-                final set = sets[index];
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ScriptureSetScreen(
-                      set: set,
-                      onHomePressed: sets.length > 1
-                          ? () => Navigator.of(context).pop()
-                          : null,
+            setProvider.setCurrentSet(null);
+
+            return SetScaffold(
+              sliver: false,
+              child: CarouselView.weighted(
+                scrollDirection: Axis.vertical,
+                flexWeights: sets.length == 1 ? const [1] : const [1, 3, 3, 1],
+                itemSnapping: true,
+                onTap: (index) {
+                  final set = sets[index];
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ScriptureSetScreen(
+                        set: set,
+                        onHomePressed: sets.length > 1
+                            ? () => Navigator.of(context).pop()
+                            : null,
+                      ),
                     ),
-                  ),
-                );
-              },
-              children: sets.map((set) {
-                return SetCard(set: set);
-              }).toList(),
+                  );
+                },
+                children: sets.map((set) {
+                  return SetCard(set: set);
+                }).toList(),
+              ),
             );
           }
         },
@@ -219,21 +225,48 @@ class SetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Brightness currentBrightness = Theme.of(context).brightness;
+    ScriptureSet setProvider = Provider.of<ScriptureSet>(
+      context,
+      listen: false,
+    );
+    String? setImg = set.img != null
+        ? '${setProvider.base}c/${set.assetFolder}/${set.img}'
+        : set.cards.first.img != null
+        ? '${setProvider.base}c/${set.assetFolder}/${set.cards.first.img}'
+        : null;
+
+    debugPrint('setImg in main.dart: $setImg');
+
     return Material(
-      color: Colors.red,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (set.img != null) Image.network(set.img!, fit: BoxFit.cover),
+            if (setImg != null)
+              Image.network(
+                setImg,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Image.network(
+                    'https://picsum.photos/id/${Random(int.parse(set.id)).nextInt(1000)}/400/600',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(color: randomColor(set.id));
+                    },
+                  );
+                },
+              ),
 
             Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
-                  end: Alignment.center,
-                  colors: [Colors.black87, Colors.transparent],
+                  end: Alignment.topCenter,
+                  colors: currentBrightness == Brightness.dark
+                      ? [Colors.black54, Colors.black26]
+                      : [Colors.black38, Colors.white70],
                 ),
               ),
             ),
@@ -241,20 +274,33 @@ class SetCard extends StatelessWidget {
             Positioned(
               left: 24,
               right: 24,
-              bottom: 24,
+              top: 24,
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: .start,
                 children: [
                   Text(
-                    set.title1,
-                    style: set.title1TextStyle(),
+                    set.title1
+                        .replaceAll('\u2028', '')
+                        .replaceAll('\u000B', ''),
+                    style: set.title1TextStyle()!.copyWith(
+                      fontSize: set.direction1 == TextDirection.ltr ? 20 : 30,
+                      // color: Colors.white,
+                      fontWeight: .bold,
+                    ),
                     textDirection: set.direction1,
                   ),
                   if (set.title2 != null)
                     Text(
-                      set.title2!,
-                      style: set.title2TextStyle(),
+                      set.title2!
+                          .replaceAll('\u2028', '')
+                          .replaceAll('\u000B', ''),
+                      style: set.title2TextStyle()!.copyWith(
+                        fontSize: set.direction2 == TextDirection.ltr ? 20 : 30,
+                        // color: Colors.white,
+                        fontWeight: .bold,
+                      ),
                       textDirection: set.direction2,
                     ),
                   const SizedBox(height: 8),
@@ -286,3 +332,7 @@ class MyCustomScrollBehavior extends ScrollBehavior {
     return child; // No scrollbar
   }
 }
+
+Color randomColor(String seed) =>
+    Color((Random(seed.hashCode).nextDouble() * 0xFFFFFF).toInt())
+        .withAlpha(255);

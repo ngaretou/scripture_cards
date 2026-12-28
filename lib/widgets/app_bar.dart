@@ -37,24 +37,24 @@ class SetScaffold extends StatelessWidget {
         ),
       );
     } else {
-      return Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Scaffold(
-            extendBodyBehindAppBar: true,
-            // floatingActionButton: floatingActionButton,
-            appBar: AppBar(
-              leading: leading,
-              automaticallyImplyLeading: true,
-              shadowColor: Colors.transparent,
-              backgroundColor: Colors.transparent,
-              surfaceTintColor: Colors.transparent,
-              actions: [
-                ...?actions,
-                AppBarMenu(),
-              ],
+      return ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: Scaffold(
+              extendBodyBehindAppBar: true,
+              // floatingActionButton: floatingActionButton,
+              appBar: AppBar(
+                leading: leading,
+                automaticallyImplyLeading: true,
+                shadowColor: Colors.transparent,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                actions: [...?actions, AppBarMenu()],
+              ),
+              body: child,
             ),
-            body: child,
           ),
         ),
       );
